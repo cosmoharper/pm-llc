@@ -2,6 +2,8 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import Link from "next/link"
 import Image from "next/image"
+import { QuoteModal } from "@/components/quote-forms/quote-modal"
+import { HpTubingForm } from "@/components/quote-forms/hp-tubing-form"
 
 export const metadata = {
   title: "H-P Products | Plastics Machinery, LLC",
@@ -52,12 +54,9 @@ export default function HPProductsPage() {
             </ul>
 
             <div className="flex flex-wrap gap-4">
-              <Link 
-                href="/request-quote" 
-                className="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors"
-              >
-                Request a Quote
-              </Link>
+              <QuoteModal title="Vacuum Conveying Quote" vendor="H-P Products" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors">
+                <HpTubingForm />
+              </QuoteModal>
               <Link 
                 href="/contact-plastics-machinery" 
                 className="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors"
