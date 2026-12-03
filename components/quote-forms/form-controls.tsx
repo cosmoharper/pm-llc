@@ -20,13 +20,10 @@ export function FieldLabel({
   prefix?: string;
 }) {
   return (
-    <label
-      htmlFor={htmlFor}
-      className="block text-sm font-semibold text-[#1a1a1a] mb-1.5"
-    >
-      {prefix && <span className="text-gray-500 mr-1">{prefix}</span>}
+    <label htmlFor={htmlFor} className="block text-xs text-gray-600 mb-1.5">
+      {prefix && <span className="text-gray-600 mr-1">{prefix}</span>}
       {label}
-      {unit && <span className="font-normal text-gray-500"> ({unit})</span>}
+      {unit && <span className="font-normal text-gray-600"> ({unit})</span>}
       {required && <span className="text-red-600"> *</span>}
     </label>
   );

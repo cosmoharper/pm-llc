@@ -274,7 +274,7 @@ export function HpTubingForm() {
                   </select>
                 </div>
                 <fieldset>
-                  <legend className="block text-sm font-semibold text-[#1a1a1a] mb-1.5">
+                  <legend className="block text-xs text-gray-600 mb-1.5">
                     Tubing Material<span className="text-red-600"> *</span>
                   </legend>
                   <div className="flex gap-5 pt-2">
@@ -338,6 +338,7 @@ export function HpTubingForm() {
                       )
                     }
                     className={inputClass}
+                    required
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Sold in 20 ft lengths.
@@ -348,8 +349,8 @@ export function HpTubingForm() {
               </div>
 
               {!size ? (
-                <p className="text-sm text-gray-500 italic">
-                  Choose a tubing size to see the available fittings.
+                <p className="text-sm italic">
+                  Please choose a tubing size to see the available fittings.
                 </p>
               ) : (
                 GROUPS.map((group) => {
@@ -369,8 +370,9 @@ export function HpTubingForm() {
                             { key: 0, part: "", qty: "" },
                           ];
                           return (
+                            // HERE
                             <div key={cat.id}>
-                              <p className="text-sm font-semibold text-[#1a1a1a] mb-1.5">
+                              <p className="text-xs text-gray-600 mb-1.5">
                                 {cat.label}
                               </p>
                               <div className="space-y-2">
@@ -391,7 +393,7 @@ export function HpTubingForm() {
                                       }
                                       className={`${inputClass} flex-1 min-w-0`}
                                     >
-                                      <option value="">— None —</option>
+                                      <option value="">None</option>
                                       {options.map((p) => (
                                         <option key={p.part} value={p.part}>
                                           {p.description}
@@ -437,6 +439,9 @@ export function HpTubingForm() {
                               </div>
                               {options.length > 1 && (
                                 <button
+                                  aria-label={`Add another ${cat.label
+                                    .toLowerCase()
+                                    .replace(/\s*\(.*\)$/, "")}`}
                                   type="button"
                                   onClick={() =>
                                     updateLines(block.key, cat.id, (ls) => [
@@ -446,10 +451,7 @@ export function HpTubingForm() {
                                   }
                                   className="mt-1 text-sm text-[#367CA4] hover:underline"
                                 >
-                                  + Add another{" "}
-                                  {cat.label
-                                    .toLowerCase()
-                                    .replace(/\s*\(.*\)$/, "")}
+                                  + Add
                                 </button>
                               )}
                             </div>

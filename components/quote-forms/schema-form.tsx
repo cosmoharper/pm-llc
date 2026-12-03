@@ -96,7 +96,7 @@ export function SchemaForm({
         return (
           <fieldset key={field.name} className={field.full ? "md:col-span-2" : ""}>
             <legend className="block text-sm font-semibold text-[#1a1a1a] mb-1.5">
-              {prefix && <span className="text-gray-500 mr-1">{prefix}</span>}
+              {prefix && <span className="text-gray-600 mr-1">{prefix}</span>}
               {field.label}
               {field.required && <span className="text-red-600"> *</span>}
             </legend>
