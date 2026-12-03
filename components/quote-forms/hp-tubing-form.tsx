@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useMemo, useRef, useState } from "react"
-import { Plus, Trash2 } from "lucide-react"
+import type React from "react";
+import { useMemo, useRef, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
 import {
   HP_CATEGORIES,
   HP_MATERIALS,
@@ -15,44 +15,73 @@ import {
   type HpCategoryId,
   type HpMaterial,
   type HpSize,
-} from "@/lib/quote-forms/hp-parts"
-import { ConsentNote, FieldLabel, SectionHeading, StateSelect, SubmitStatus, inputClass } from "./form-controls"
+} from "@/lib/quote-forms/hp-parts";
+import {
+  ConsentNote,
+  FieldLabel,
+  SectionHeading,
+  StateSelect,
+  SubmitStatus,
+  inputClass,
+} from "./form-controls";
 
-type Line = { key: number; part: string; qty: string }
+type Line = { key: number; part: string; qty: string };
 type Block = {
-  key: number
-  size: HpSize | ""
-  material: HpMaterial | ""
-  length: string
-  lines: Partial<Record<HpCategoryId, Line[]>>
-}
+  key: number;
+  size: HpSize | "";
+  material: HpMaterial | "";
+  length: string;
+  lines: Partial<Record<HpCategoryId, Line[]>>;
+};
 
-let nextKey = 1
-const newBlock = (): Block => ({ key: nextKey++, size: "", material: "", length: "", lines: {} })
-const emptyContact = { company: "", name: "", email: "", phone: "", streetAddress: "", state: "" }
+let nextKey = 1;
+const newBlock = (): Block => ({
+  key: nextKey++,
+  size: "",
+  material: "",
+  length: "",
+  lines: {},
+});
+const emptyContact = {
+  company: "",
+  name: "",
+  email: "",
+  phone: "",
+  streetAddress: "",
+  state: "",
+};
 
-const GROUPS = ["Tubing & Bends", "Methods of Joining", "Auxiliary Pieces"] as const
+const GROUPS = [
+  "Tubing & Bends",
+  "Methods of Joining",
+  "Auxiliary Pieces",
+] as const;
 
 export function HpTubingForm() {
-  const formRef = useRef<HTMLFormElement>(null)
-  const [contact, setContact] = useState(emptyContact)
-  const [blocks, setBlocks] = useState<Block[]>(() => [newBlock()])
-  const [special, setSpecial] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
-  const [error, setError] = useState<string>()
+  const formRef = useRef<HTMLFormElement>(null);
+  const [contact, setContact] = useState(emptyContact);
+  const [blocks, setBlocks] = useState<Block[]>(() => [newBlock()]);
+  const [special, setSpecial] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [error, setError] = useState<string>();
 
   const updateBlock = (key: number, fn: (b: Block) => Block) =>
-    setBlocks((bs) => bs.map((b) => (b.key === key ? fn(b) : b)))
+    setBlocks((bs) => bs.map((b) => (b.key === key ? fn(b) : b)));
 
-  const updateLines = (blockKey: number, cat: HpCategoryId, fn: (lines: Line[]) => Line[]) =>
+  const updateLines = (
+    blockKey: number,
+    cat: HpCategoryId,
+    fn: (lines: Line[]) => Line[],
+  ) =>
     updateBlock(blockKey, (b) => {
-      const current = b.lines[cat] ?? [{ key: 0, part: "", qty: "" }]
-      return { ...b, lines: { ...b.lines, [cat]: fn(current) } }
-    })
+      const current = b.lines[cat] ?? [{ key: 0, part: "", qty: "" }];
+      return { ...b, lines: { ...b.lines, [cat]: fn(current) } };
+    });
 
-  const addBlock = () => setBlocks((bs) => [...bs, newBlock()])
-  const removeBlock = (key: number) => setBlocks((bs) => (bs.length > 1 ? bs.filter((b) => b.key !== key) : bs))
+  const addBlock = () => setBlocks((bs) => [...bs, newBlock()]);
+  const removeBlock = (key: number) =>
+    setBlocks((bs) => (bs.length > 1 ? bs.filter((b) => b.key !== key) : bs));
 
   /** What the customer is about to request, by description (they never see part numbers). */
   const summary = useMemo(
@@ -60,33 +89,35 @@ export function HpTubingForm() {
       blocks
         .filter((b) => b.size && b.material)
         .map((b, i) => {
-          const size = b.size as HpSize
-          const items: { description: string; qty: number }[] = []
-          const sticks = sticksForLength(Number(b.length))
-          const tube = tubePart(size, b.material as HpMaterial)
-          if (tube && sticks) items.push({ description: tube.description, qty: sticks })
+          const size = b.size as HpSize;
+          const items: { description: string; qty: number }[] = [];
+          const sticks = sticksForLength(Number(b.length));
+          const tube = tubePart(size, b.material as HpMaterial);
+          if (tube && sticks)
+            items.push({ description: tube.description, qty: sticks });
           for (const lines of Object.values(b.lines)) {
             for (const l of lines ?? []) {
-              const p = l.part && findPart(size, l.part)
-              const q = Math.floor(Number(l.qty))
-              if (p && q > 0) items.push({ description: p.description, qty: q })
+              const p = l.part && findPart(size, l.part);
+              const q = Math.floor(Number(l.qty));
+              if (p && q > 0)
+                items.push({ description: p.description, qty: q });
             }
           }
-          return { label: `System ${i + 1}: ${size}" OD ${b.material}`, items }
+          return { label: `System ${i + 1}: ${size}" OD ${b.material}`, items };
         }),
     [blocks],
-  )
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setStatus("idle")
-    setError(undefined)
+    e.preventDefault();
+    setStatus("idle");
+    setError(undefined);
 
-    const ready = blocks.filter((b) => b.size && b.material)
+    const ready = blocks.filter((b) => b.size && b.material);
     if (!ready.length) {
-      setStatus("error")
-      setError("Choose a tubing size and material.")
-      return
+      setStatus("error");
+      setError("Choose a tubing size and material.");
+      return;
     }
 
     const payload = {
@@ -101,34 +132,39 @@ export function HpTubingForm() {
           .filter((l): l is Line => !!l && !!l.part && Number(l.qty) > 0)
           .map((l) => ({ part: l.part, qty: Math.floor(Number(l.qty)) })),
       })),
-    }
+    };
 
-    const body = new FormData()
-    body.append("formId", "hp-tubing")
-    body.append("payload", JSON.stringify(payload))
+    const body = new FormData();
+    body.append("formId", "hp-tubing");
+    body.append("payload", JSON.stringify(payload));
 
-    setIsSubmitting(true)
+    setIsSubmitting(true);
     try {
-      const res = await fetch("/api/quote-form", { method: "POST", body })
+      const res = await fetch("/api/quote-form", { method: "POST", body });
       if (res.ok) {
-        setStatus("success")
-        setContact(emptyContact)
-        setBlocks([newBlock()])
-        setSpecial("")
-        formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+        setStatus("success");
+        setContact(emptyContact);
+        setBlocks([newBlock()]);
+        setSpecial("");
+        formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
-        const data = await res.json().catch(() => ({}))
-        setError(data.error)
-        setStatus("error")
+        const data = await res.json().catch(() => ({}));
+        setError(data.error);
+        setStatus("error");
       }
     } catch {
-      setStatus("error")
+      setStatus("error");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
-  const contactField = (name: keyof typeof emptyContact, label: string, type: string, required = true) => (
+  const contactField = (
+    name: keyof typeof emptyContact,
+    label: string,
+    type: string,
+    required = true,
+  ) => (
     <div>
       <FieldLabel htmlFor={`hp-${name}`} label={label} required={required} />
       <input
@@ -141,14 +177,19 @@ export function HpTubingForm() {
         className={inputClass}
       />
     </div>
-  )
+  );
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-8 scroll-mt-24">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="space-y-8 scroll-mt-24"
+    >
       <SubmitStatus status={status} error={error} />
       <p className="text-[#1a1a1a]">
-        Build your vacuum conveying order below. Pick each item by description and enter a quantity — add another
-        system if you need a different tubing size or material (for example, stainless material lines and aluminum
+        Build your vacuum conveying order below. Pick each item by description
+        and enter a quantity — add another system if you need a different tubing
+        size or material (for example, stainless material lines and aluminum
         vacuum lines).
       </p>
       <p className="text-sm text-gray-600">
@@ -170,21 +211,26 @@ export function HpTubingForm() {
               required
               disabled={isSubmitting}
               value={contact.state}
-              onChange={(e) => setContact((c) => ({ ...c, state: e.target.value }))}
+              onChange={(e) =>
+                setContact((c) => ({ ...c, state: e.target.value }))
+              }
             />
-            <p className="text-xs text-gray-500 mt-1">Used to route your request to your regional sales rep.</p>
+            <p className="text-xs text-gray-500 mt-1">
+              Used to route your request to your regional sales rep.
+            </p>
           </div>
         </div>
       </section>
 
       {blocks.map((block, bi) => {
-        const size = block.size || undefined
-        const sticks = sticksForLength(Number(block.length))
+        const size = block.size || undefined;
+        const sticks = sticksForLength(Number(block.length));
         return (
           <section key={block.key} className="border-2 border-gray-200">
             <div className="flex items-center justify-between bg-[#367CA4] text-white px-4 py-2">
               <h3 className="font-bold">
-                Vacuum Conveying Tubing 2.0"–4.0"{blocks.length > 1 ? ` — System ${bi + 1}` : ""}
+                Vacuum Conveying Tubing 2.0"–4.0"
+                {blocks.length > 1 ? ` — System ${bi + 1}` : ""}
               </h3>
               {blocks.length > 1 && (
                 <button
@@ -200,14 +246,22 @@ export function HpTubingForm() {
             <div className="p-4 space-y-6">
               <div className="grid md:grid-cols-3 gap-x-6 gap-y-4">
                 <div>
-                  <FieldLabel htmlFor={`hp-size-${block.key}`} label="OD Tubing Size" required />
+                  <FieldLabel
+                    htmlFor={`hp-size-${block.key}`}
+                    label="OD Tubing Size"
+                    required
+                  />
                   <select
                     id={`hp-size-${block.key}`}
                     required
                     disabled={isSubmitting}
                     value={block.size}
                     onChange={(e) =>
-                      updateBlock(block.key, (b) => ({ ...b, size: e.target.value as HpSize, lines: {} }))
+                      updateBlock(block.key, (b) => ({
+                        ...b,
+                        size: e.target.value as HpSize,
+                        lines: {},
+                      }))
                     }
                     className={inputClass}
                   >
@@ -225,7 +279,10 @@ export function HpTubingForm() {
                   </legend>
                   <div className="flex gap-5 pt-2">
                     {HP_MATERIALS.map((m) => (
-                      <label key={m} className="inline-flex items-center gap-2 cursor-pointer">
+                      <label
+                        key={m}
+                        className="inline-flex items-center gap-2 cursor-pointer"
+                      >
                         <input
                           type="radio"
                           name={`hp-material-${block.key}`}
@@ -233,7 +290,12 @@ export function HpTubingForm() {
                           required
                           disabled={isSubmitting}
                           checked={block.material === m}
-                          onChange={() => updateBlock(block.key, (b) => ({ ...b, material: m }))}
+                          onChange={() =>
+                            updateBlock(block.key, (b) => ({
+                              ...b,
+                              material: m,
+                            }))
+                          }
                           className="accent-[#367CA4] w-4 h-4"
                         />
                         {m}
@@ -242,7 +304,12 @@ export function HpTubingForm() {
                   </div>
                 </fieldset>
                 <div>
-                  <FieldLabel htmlFor={`hp-length-${block.key}`} label="Total Tubing Length" unit="ft" />
+                  <FieldLabel
+                    htmlFor={`hp-length-${block.key}`}
+                    label="Total Tubing Length"
+                    unit="ft"
+                    required
+                  />
                   <input
                     id={`hp-length-${block.key}`}
                     type="number"
@@ -251,37 +318,61 @@ export function HpTubingForm() {
                     inputMode="numeric"
                     disabled={isSubmitting}
                     value={block.length}
-                    onChange={(e) => updateBlock(block.key, (b) => ({ ...b, length: e.target.value }))}
+                    onChange={(e) =>
+                      updateBlock(block.key, (b) => ({
+                        ...b,
+                        length: e.target.value,
+                      }))
+                    }
                     onBlur={() =>
                       updateBlock(block.key, (b) =>
-                        Number(b.length) > 0 ? { ...b, length: String(sticksForLength(Number(b.length)) * TUBE_STICK_FEET) } : b,
+                        Number(b.length) > 0
+                          ? {
+                              ...b,
+                              length: String(
+                                sticksForLength(Number(b.length)) *
+                                  TUBE_STICK_FEET,
+                              ),
+                            }
+                          : b,
                       )
                     }
                     className={inputClass}
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Sold in 20 ft lengths.
-                    {sticks > 0 && ` ${sticks} × 20 ft = ${sticks * TUBE_STICK_FEET} ft.`}
+                    {sticks > 0 &&
+                      ` ${sticks} × 20 ft = ${sticks * TUBE_STICK_FEET} ft.`}
                   </p>
                 </div>
               </div>
 
               {!size ? (
-                <p className="text-sm text-gray-500 italic">Choose a tubing size to see the available fittings.</p>
+                <p className="text-sm text-gray-500 italic">
+                  Choose a tubing size to see the available fittings.
+                </p>
               ) : (
                 GROUPS.map((group) => {
-                  const cats = HP_CATEGORIES.filter((c) => c.group === group && partsFor(size, c.id).length > 0)
-                  if (!cats.length) return null
+                  const cats = HP_CATEGORIES.filter(
+                    (c) => c.group === group && partsFor(size, c.id).length > 0,
+                  );
+                  if (!cats.length) return null;
                   return (
                     <div key={group}>
-                      <h4 className="font-bold text-[#1a1a1a] border-b-2 border-[#F9D85C] pb-1 mb-3">{group}</h4>
+                      <h4 className="font-bold text-[#1a1a1a] border-b-2 border-[#F9D85C] pb-1 mb-3">
+                        {group}
+                      </h4>
                       <div className="space-y-4">
                         {cats.map((cat) => {
-                          const options = partsFor(size, cat.id)
-                          const lines = block.lines[cat.id] ?? [{ key: 0, part: "", qty: "" }]
+                          const options = partsFor(size, cat.id);
+                          const lines = block.lines[cat.id] ?? [
+                            { key: 0, part: "", qty: "" },
+                          ];
                           return (
                             <div key={cat.id}>
-                              <p className="text-sm font-semibold text-[#1a1a1a] mb-1.5">{cat.label}</p>
+                              <p className="text-sm font-semibold text-[#1a1a1a] mb-1.5">
+                                {cat.label}
+                              </p>
                               <div className="space-y-2">
                                 {lines.map((line, li) => (
                                   <div key={line.key} className="flex gap-2">
@@ -291,7 +382,11 @@ export function HpTubingForm() {
                                       value={line.part}
                                       onChange={(e) =>
                                         updateLines(block.key, cat.id, (ls) =>
-                                          ls.map((l, i) => (i === li ? { ...l, part: e.target.value } : l)),
+                                          ls.map((l, i) =>
+                                            i === li
+                                              ? { ...l, part: e.target.value }
+                                              : l,
+                                          ),
                                         )
                                       }
                                       className={`${inputClass} flex-1 min-w-0`}
@@ -314,7 +409,11 @@ export function HpTubingForm() {
                                       value={line.qty}
                                       onChange={(e) =>
                                         updateLines(block.key, cat.id, (ls) =>
-                                          ls.map((l, i) => (i === li ? { ...l, qty: e.target.value } : l)),
+                                          ls.map((l, i) =>
+                                            i === li
+                                              ? { ...l, qty: e.target.value }
+                                              : l,
+                                          ),
                                         )
                                       }
                                       className={`${inputClass.replace("w-full ", "")} w-24 shrink-0`}
@@ -323,7 +422,11 @@ export function HpTubingForm() {
                                       <button
                                         type="button"
                                         aria-label="Remove line"
-                                        onClick={() => updateLines(block.key, cat.id, (ls) => ls.filter((_, i) => i !== li))}
+                                        onClick={() =>
+                                          updateLines(block.key, cat.id, (ls) =>
+                                            ls.filter((_, i) => i !== li),
+                                          )
+                                        }
                                         className="px-2 text-gray-500 hover:text-red-600"
                                       >
                                         <Trash2 className="w-4 h-4" />
@@ -336,24 +439,30 @@ export function HpTubingForm() {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    updateLines(block.key, cat.id, (ls) => [...ls, { key: nextKey++, part: "", qty: "" }])
+                                    updateLines(block.key, cat.id, (ls) => [
+                                      ...ls,
+                                      { key: nextKey++, part: "", qty: "" },
+                                    ])
                                   }
                                   className="mt-1 text-sm text-[#367CA4] hover:underline"
                                 >
-                                  + Add another {cat.label.toLowerCase().replace(/\s*\(.*\)$/, "")}
+                                  + Add another{" "}
+                                  {cat.label
+                                    .toLowerCase()
+                                    .replace(/\s*\(.*\)$/, "")}
                                 </button>
                               )}
                             </div>
-                          )
+                          );
                         })}
                       </div>
                     </div>
-                  )
+                  );
                 })
               )}
             </div>
           </section>
-        )
+        );
       })}
 
       <button
@@ -384,11 +493,15 @@ export function HpTubingForm() {
             (s) =>
               s.items.length > 0 && (
                 <div key={s.label} className="mb-3 last:mb-0">
-                  <p className="text-sm font-semibold text-[#1a1a1a]">{s.label}</p>
+                  <p className="text-sm font-semibold text-[#1a1a1a]">
+                    {s.label}
+                  </p>
                   <ul className="text-sm text-[#1a1a1a] mt-1 space-y-0.5">
                     {s.items.map((it, i) => (
                       <li key={i} className="flex gap-3">
-                        <span className="w-10 text-right font-semibold shrink-0">{it.qty}×</span>
+                        <span className="w-10 text-right font-semibold shrink-0">
+                          {it.qty}×
+                        </span>
                         <span>{it.description}</span>
                       </li>
                     ))}
@@ -408,5 +521,5 @@ export function HpTubingForm() {
         {isSubmitting ? "Submitting…" : "Submit Quote Request"}
       </button>
     </form>
-  )
+  );
 }
