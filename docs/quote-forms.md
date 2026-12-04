@@ -76,7 +76,7 @@ The API validates against the same definition: required fields, and that select/
 
 `lib/quote-forms/hp-parts.ts` was transcribed from the client's "PM-LLC HP form prototype" Google Sheet (tabs 2.0 / 2.5 / 3.0 / 4.0). Part numbers are kept exactly as given; descriptions were lightly cleaned (spelling, units). Each part has a category matching the sheet's form layout:
 
-- **Tubing & Bends:** tubing bends (Rabend), material elbows, vacuum elbows, laterals & tees
+- **Tubing & Bends:** tubing bends & elbows (one dropdown, grouped as Material Elbows / Tubing Bends (Rabend) / Vacuum Elbows via each part's `subgroup`), laterals & tees
 - **Methods of Joining:** couplings, vacuum plugs, male/female cam locks, dust caps
 - **Auxiliary Pieces:** flex hose, wands, hose clamps, Unistrut clamps
 

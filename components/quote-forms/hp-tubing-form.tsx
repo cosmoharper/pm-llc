@@ -13,6 +13,7 @@ import {
   sticksForLength,
   tubePart,
   type HpCategoryId,
+  type HpPart,
   type HpMaterial,
   type HpSize,
 } from "@/lib/quote-forms/hp-parts";
@@ -56,6 +57,26 @@ const GROUPS = [
   "Methods of Joining",
   "Auxiliary Pieces",
 ] as const;
+
+/** Plain options, or <optgroup>s when parts carry a subgroup (e.g. the combined bends & elbows list). */
+function renderOptions(options: HpPart[]) {
+  const opt = (p: HpPart) => (
+    <option key={p.part} value={p.part}>
+      {p.description}
+    </option>
+  );
+  if (!options.some((p) => p.subgroup)) return options.map(opt);
+  const groups = new Map<string, HpPart[]>();
+  for (const p of options) {
+    const g = p.subgroup ?? "Other";
+    groups.set(g, [...(groups.get(g) ?? []), p]);
+  }
+  return [...groups].map(([label, parts]) => (
+    <optgroup key={label} label={label}>
+      {parts.map(opt)}
+    </optgroup>
+  ));
+}
 
 export function HpTubingForm() {
   const formRef = useRef<HTMLFormElement>(null);
@@ -410,11 +431,7 @@ export function HpTubingForm() {
                                         className={`${inputClass} flex-1 min-w-0`}
                                       >
                                         <option value="">None</option>
-                                        {options.map((p) => (
-                                          <option key={p.part} value={p.part}>
-                                            {p.description}
-                                          </option>
-                                        ))}
+                                        {renderOptions(options)}
                                       </select>
                                       <input
                                         aria-label={`${cat.label} quantity`}
