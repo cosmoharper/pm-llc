@@ -2,6 +2,7 @@ import { Resend } from 'resend'
 import { NextResponse } from 'next/server'
 import { recipientsForState } from '@/lib/sales-reps'
 import { escapeHtml } from '@/lib/quote-forms/email'
+import { checkBot, clientIp } from '@/lib/bot-protection'
 
 /**
  * General Request a Quote page + Contact page form.
@@ -11,6 +12,14 @@ export async function POST(request: Request) {
   try {
     const body = await request.json()
     const { type, name, email, phone, company, message, reason, state } = body
+
+    const verdict = await checkBot(body.bot, clientIp(request))
+    if (!verdict.ok) {
+      console.warn(`[send-email] blocked ${type}: ${verdict.reason}`)
+      return verdict.silent
+        ? NextResponse.json({ success: true })
+        : NextResponse.json({ error: verdict.message }, { status: 400 })
+    }
 
     if (!name || !email) {
       return NextResponse.json(

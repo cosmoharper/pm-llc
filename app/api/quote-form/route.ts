@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { quoteForms } from "@/lib/quote-forms/definitions"
 import { MAX_UPLOAD_BYTES, requestTitle } from "@/lib/quote-forms/types"
 import { recipientsForState } from "@/lib/sales-reps"
+import { checkBot, clientIp, type BotProof } from "@/lib/bot-protection"
 import { HP_SIZES, HP_MATERIALS, type HpSystemBlock } from "@/lib/quote-forms/hp-parts"
 import {
   renderSchemaFormEmail,
@@ -90,6 +91,19 @@ export async function POST(request: Request) {
     payload = JSON.parse(String(form.get("payload") || "{}"))
   } catch {
     return bad("Invalid submission.")
+  }
+
+  let proof: BotProof | undefined
+  try {
+    proof = JSON.parse(String(form.get("bot") || "{}"))
+  } catch {
+    proof = undefined
+  }
+  const verdict = await checkBot(proof, clientIp(request))
+  if (!verdict.ok) {
+    console.warn(`[quote-form] blocked ${formId}: ${verdict.reason}`)
+    // Silent drops look like success so bots don't learn what tripped them.
+    return verdict.silent ? NextResponse.json({ success: true }) : bad(verdict.message)
   }
 
   try {

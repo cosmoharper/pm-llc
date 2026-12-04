@@ -7,6 +7,7 @@ import { useState } from "react"
 import Image from "next/image"
 import { salesRegions } from "@/lib/sales-reps"
 import { US_STATES } from "@/lib/us-states"
+import { useBotGuard } from "@/components/bot-guard"
 
 // Headshot images for sales reps
 const repHeadshots: Record<string, string> = {
@@ -30,6 +31,8 @@ export default function ContactPlasticsMachineryPage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [errorText, setErrorText] = useState<string>()
+  const guard = useBotGuard()
 
   const [activeRegion, setActiveRegion] = useState<string | null>(null)
 
@@ -37,8 +40,11 @@ export default function ContactPlasticsMachineryPage() {
     e.preventDefault()
     setIsSubmitting(true)
     setSubmitStatus('idle')
+    setErrorText(undefined)
+    let ok = false
 
     try {
+      const bot = await guard.getProof()
       const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: {
@@ -46,11 +52,13 @@ export default function ContactPlasticsMachineryPage() {
         },
         body: JSON.stringify({
           type: 'contact',
-          ...formData
+          ...formData,
+          bot,
         }),
       })
 
       if (response.ok) {
+        ok = true
         setSubmitStatus('success')
         setFormData({
           name: "",
@@ -60,6 +68,8 @@ export default function ContactPlasticsMachineryPage() {
           message: ""
         })
       } else {
+        const data = await response.json().catch(() => ({}))
+        setErrorText(data.error)
         setSubmitStatus('error')
       }
     } catch (error) {
@@ -67,6 +77,7 @@ export default function ContactPlasticsMachineryPage() {
       setSubmitStatus('error')
     } finally {
       setIsSubmitting(false)
+      guard.reset(ok)
     }
   }
 
@@ -101,7 +112,7 @@ export default function ContactPlasticsMachineryPage() {
 
             {submitStatus === 'error' && (
               <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 mb-6">
-                There was an error sending your message. Please try again or call us at (615) 771-0014.
+                {errorText ? `${errorText} ` : ''}{!errorText && 'There was an error sending your message. '}Please try again or call us at (615) 771-0014.
               </div>
             )}
 
@@ -179,6 +190,7 @@ export default function ContactPlasticsMachineryPage() {
                   disabled={isSubmitting}
                 />
               </div>
+              {guard.fields}
               <button
                 type="submit"
                 disabled={isSubmitting}

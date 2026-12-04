@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { Paperclip, Plus, Trash2, X } from "lucide-react";
 import { MAX_UPLOAD_BYTES } from "@/lib/quote-forms/types";
 import { compressImage } from "./compress-image";
+import { useBotGuard } from "@/components/bot-guard";
 import {
   HP_CATEGORIES,
   HP_MATERIALS,
@@ -91,6 +92,7 @@ export function HpTubingForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [error, setError] = useState<string>();
+  const guard = useBotGuard();
 
   const updateBlock = (key: number, fn: (b: Block) => Block) =>
     setBlocks((bs) => bs.map((b) => (b.key === key ? fn(b) : b)));
@@ -184,9 +186,12 @@ export function HpTubingForm() {
     for (const f of sketches) body.append("sketch", f);
 
     setIsSubmitting(true);
+    let ok = false;
     try {
+      body.append("bot", JSON.stringify(await guard.getProof()));
       const res = await fetch("/api/quote-form", { method: "POST", body });
       if (res.ok) {
+        ok = true;
         setStatus("success");
         setContact(emptyContact);
         setBlocks([newBlock()]);
@@ -202,6 +207,7 @@ export function HpTubingForm() {
       setStatus("error");
     } finally {
       setIsSubmitting(false);
+      guard.reset(ok);
     }
   };
 
@@ -656,6 +662,7 @@ export function HpTubingForm() {
 
       {/* "Footer" */}
       <section className="space-y-4">
+        {guard.fields}
         <ConsentNote />
         <button
           type="submit"

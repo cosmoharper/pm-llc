@@ -16,6 +16,7 @@ import {
   inputClass,
 } from "./form-controls";
 import { FileUploadField } from "./file-upload-field";
+import { useBotGuard } from "@/components/bot-guard";
 
 export function SchemaForm({
   definition,
@@ -31,6 +32,7 @@ export function SchemaForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [error, setError] = useState<string>();
+  const guard = useBotGuard();
 
   const set = (name: string, value: string) =>
     setValues((v) => ({ ...v, [name]: value }));
@@ -59,9 +61,12 @@ export function SchemaForm({
       if (file) body.append(name, file);
 
     setIsSubmitting(true);
+    let ok = false;
     try {
+      body.append("bot", JSON.stringify(await guard.getProof()));
       const res = await fetch("/api/quote-form", { method: "POST", body });
       if (res.ok) {
+        ok = true;
         setStatus("success");
         setValues(initialValues);
         setFiles({});
@@ -77,6 +82,7 @@ export function SchemaForm({
       setStatus("error");
     } finally {
       setIsSubmitting(false);
+      guard.reset(ok);
     }
   };
 
@@ -258,6 +264,7 @@ export function SchemaForm({
         </section>
       ))}
 
+      {guard.fields}
       <ConsentNote />
       <button
         type="submit"

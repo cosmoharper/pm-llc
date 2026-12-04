@@ -91,9 +91,26 @@ The server re-resolves every part number against this catalog, so unknown parts 
 | `CONTACT_EMAIL` | Contact page inbox, defaults to `info@pm-llc.net` |
 | `RESEND_FROM_EMAIL` | Sender, defaults to `noreply@pm-llc.net` |
 | `QUOTE_FORM_EMAIL` | Office inbox, defaults to `office@pm-llc.net` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile keys; bot challenge is off until both are set (see Spam & bot protection) |
 | `QUOTE_FORM_DRY_RUN` | `1` = log emails to the server console instead of sending. **Local only — never set in Vercel.** |
 
 Each submission sends one notification to the office plus the matched reps (reply-to = customer) and a best-effort confirmation to the customer. File uploads, used by Sepro, Xaloy and the H-P sketch upload, are capped at 4 MB total because Vercel serverless request bodies max out around 4.5 MB.
+
+## Spam & bot protection
+
+Every form (vendor quote forms, the H-P form, `/request-quote`, the Contact page) goes through the same checks: `lib/bot-protection.ts` on the server and `components/bot-guard.tsx` in the browser.
+
+1. **Honeypot.** There's a hidden `website` field people never see. If it's filled in, the request is dropped silently: the bot gets a normal "success" and no email is sent.
+2. **Timing.** A submission sent less than 3 seconds after the form rendered is rejected with "please wait a moment". Requests with no timestamp at all (scripted POSTs that didn't load the form) are dropped silently.
+3. **Cloudflare Turnstile.** This is a free CAPTCHA alternative, and it's off until keys are set. It runs in *interaction-only* mode, so it's invisible for most visitors and shows a "Verify you are human" checkbox only when Cloudflare is unsure. The server verifies the token before sending. If Cloudflare itself is unreachable, submissions are let through so real leads aren't lost; the honeypot and timing checks still apply.
+
+Blocked attempts are logged as `[quote-form] blocked …` or `[send-email] blocked …` in the Vercel function logs.
+
+**Turning on Turnstile:**
+1. Cloudflare dashboard → Turnstile → Add widget. Use the production domain(s), plus `*.vercel.app` if previews should use it. Widget mode: *Managed*.
+2. In Vercel → Project → Settings → Environment Variables, add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (site key) and `TURNSTILE_SECRET_KEY` (secret key), then redeploy. The site key is built into the page, so a redeploy is required.
+
+For local testing, Cloudflare publishes test keys: site key `1x00000000000000000000AA` (always passes) or `3x00000000000000000000FF` (always shows the challenge), with secret `1x0000000000000000000000000000000AA` (always passes).
 
 ## Running locally
 
