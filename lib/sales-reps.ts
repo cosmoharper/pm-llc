@@ -1,4 +1,17 @@
 export type SalesRep = { name: string; phone: string; email: string }
+
+// Headshot images for sales reps
+export const repHeadshots: Record<string, string> = {
+  "Sam Shellabarger": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/sam-i3JSTCLzgzL4IBfixxXRhg0BFfoWWm.png",
+  "Luke Miller": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/luke-rKw6co7gpGkMPzwe5OtrBPs2nuFV2K.png",
+  "Allen Reeves": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/allen-iY7cohAQ2dJiFTX4CfWRTqgUMPDJF8.png",
+  "John Greer": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/john-TYeMcYo6dgEmrpjfYYrHbYXrfiHF6i.png",
+  "Chuck Thiele, Jr.": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/chuck-kPZMLv3nwirxAKKPQ4qXWmZG1w24T1.png",
+  "Charles Husain": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Charles%20at%20PM%20LLC-s37gwQt73yu1fDXJEZSjbco6S5SKsq.jpg",
+  // Placeholder for reps without headshots
+  "default": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/rick-astley-mzJehpKLE9wLuvUBXMPy383iFMusz0.webp" // Rick Astley placeholder
+}
+
 export type SalesRegion = { name: string; reps: SalesRep[] }
 
 const sam: SalesRep = { name: "Sam Shellabarger", phone: "(615) 771-0014 x101", email: "sam@pm-llc.net" }
@@ -39,4 +52,19 @@ export function recipientsForState(primary: string, state: string | undefined | 
     return true
   })
   return { to, repNames: reps.map((r) => r.name) }
+}
+
+export type RepWithStates = SalesRep & { states: string[]; headshot?: string }
+
+/** Each regional rep once, with every state they cover (in region order). */
+export function repsWithStates(): RepWithStates[] {
+  const byName = new Map<string, RepWithStates>()
+  for (const region of salesRegions) {
+    for (const rep of region.reps) {
+      const existing = byName.get(rep.name)
+      if (existing) existing.states.push(region.name)
+      else byName.set(rep.name, { ...rep, states: [region.name], headshot: repHeadshots[rep.name] })
+    }
+  }
+  return [...byName.values()]
 }

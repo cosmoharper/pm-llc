@@ -5,21 +5,10 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useState } from "react"
 import Image from "next/image"
-import { salesRegions } from "@/lib/sales-reps"
+import { salesRegions, repHeadshots } from "@/lib/sales-reps"
 import { US_STATES } from "@/lib/us-states"
 import { useBotGuard } from "@/components/bot-guard"
 
-// Headshot images for sales reps
-const repHeadshots: Record<string, string> = {
-  "Sam Shellabarger": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/sam-i3JSTCLzgzL4IBfixxXRhg0BFfoWWm.png",
-  "Luke Miller": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/luke-rKw6co7gpGkMPzwe5OtrBPs2nuFV2K.png",
-  "Allen Reeves": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/allen-iY7cohAQ2dJiFTX4CfWRTqgUMPDJF8.png",
-  "John Greer": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/john-TYeMcYo6dgEmrpjfYYrHbYXrfiHF6i.png",
-  "Chuck Thiele, Jr.": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/chuck-kPZMLv3nwirxAKKPQ4qXWmZG1w24T1.png",
-  "Charles Husain": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Charles%20at%20PM%20LLC-s37gwQt73yu1fDXJEZSjbco6S5SKsq.jpg",
-  // Placeholder for reps without headshots
-  "default": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/rick-astley-mzJehpKLE9wLuvUBXMPy383iFMusz0.webp" // Rick Astley placeholder
-}
 
 export default function ContactPlasticsMachineryPage() {
   const [formData, setFormData] = useState({
