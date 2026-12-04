@@ -15,7 +15,7 @@ export const seproRobotSizing: QuoteFormDefinition = {
       fields: [
         {
           name: "application",
-          label: "Select One",
+          label: "Please Select One",
           kind: "radio",
           full: true,
           options: ["Robot on New Machine", "Replacement of Old Robot", "Add Robot to Machine with No Robot"],
@@ -42,8 +42,9 @@ export const seproRobotSizing: QuoteFormDefinition = {
     },
     {
       title: "Info to Submit Robot RFQ",
-      description: "Optional — fill in what you know.",
+      description: "Optional - only fill in what you know.",
       numbered: true,
+      columns: 1,
       fields: [
         { name: "fixedPlatenThickness", label: "Fixed Platen Thickness", kind: "text" },
         { name: "platenCenterlineToFloor", label: "Platen Centerline to Floor", kind: "text" },
@@ -74,15 +75,16 @@ export const seproRobotSizing: QuoteFormDefinition = {
     },
     {
       title: "Part Info",
+      columns: 1,
       fields: [
         { name: "material", label: "Material", kind: "text" },
         { name: "partWeight", label: "Total Part Weight", kind: "text" },
         { name: "runnerType", label: "Runner Type", kind: "radio", options: ["Cold Runner", "Hot Runner"] },
         { name: "runnerWeight", label: "Total Runner Weight", kind: "text" },
         { name: "notes", label: "Notes/Remarks", kind: "textarea", full: true },
-        { name: "generalDrawings", label: "General Drawings", kind: "file" },
-        { name: "robotPlatenDrawings", label: "Robot & Platen Drawings", kind: "file" },
-        { name: "machineSpecs", label: "Machine Specs", kind: "file" },
+        { name: "generalDrawings", label: "General Drawings", kind: "file", full: true },
+        { name: "robotPlatenDrawings", label: "Robot & Platen Drawings", kind: "file", full: true },
+        { name: "machineSpecs", label: "Machine Specs", kind: "file", full: true },
       ],
     },
   ],

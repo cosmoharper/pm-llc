@@ -30,6 +30,8 @@ export type FormSection = {
   description?: string
   /** Optional numbered list style (e.g. Sepro "Info to submit robot RFQ") */
   numbered?: boolean
+  /** Override column count; defaults to 2 */
+  columns?: 1 | 2
   fields: FormField[]
 }
 
@@ -45,7 +47,7 @@ export type QuoteFormDefinition = {
 
 /** Contact block shared by every vendor form. Contact is the only always-required section. */
 export const contactSection: FormSection = {
-  title: "Customer Info",
+  title: "Your Information",
   fields: [
     { name: "company", label: "Company Name", kind: "text", required: true },
     { name: "name", label: "First & Last Name", kind: "text", required: true },
