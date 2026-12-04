@@ -2,14 +2,15 @@ import { contactSection, type QuoteFormDefinition } from "./types"
 
 const VOLTAGES = ["575-600/3/60", "460-480/3/60", "208-230/3/60"]
 
-/** Sepro — robot sizing. Required: contact + IMM data. Everything else optional. */
+/** Sepro — robot sizing. Required: contact + machine make/model and tonnage. Everything else optional. */
 export const seproRobotSizing: QuoteFormDefinition = {
   id: "sepro-robot-sizing",
   title: "Robot Sizing",
   vendor: "Sepro Group",
   intro:
-    "Tell us about your molding machine and application. Only customer info and IMM data are required — if you give us the machine make/model we can usually look up the rest.",
+    "Tell us about your molding machine and application. Only your contact info and the machine make/model and tonnage are required — from those we can usually look up the rest.",
   sections: [
+    contactSection,
     {
       title: "Application",
       fields: [
@@ -22,20 +23,18 @@ export const seproRobotSizing: QuoteFormDefinition = {
         },
       ],
     },
-    contactSection,
     {
       title: "IMM Data",
       fields: [
         { name: "machineMakeModel", label: "Machine Make/Model", kind: "text", required: true },
         { name: "machineTonnage", label: "Machine Size", unit: "tonnage", kind: "text", required: true },
-        { name: "openingStroke", label: "Opening Stroke", kind: "text", required: true },
-        { name: "plantVoltage", label: "Plant Supply Voltage", kind: "select", required: true, options: VOLTAGES },
-        { name: "machineVoltage", label: "Machine Voltage", kind: "select", required: true, options: VOLTAGES },
+        { name: "openingStroke", label: "Opening Stroke", kind: "text" },
+        { name: "plantVoltage", label: "Plant Supply Voltage", kind: "select", options: VOLTAGES },
+        { name: "machineVoltage", label: "Machine Voltage", kind: "select", options: VOLTAGES },
         {
           name: "machineInterface",
           label: "Machine Interface",
           kind: "select",
-          required: true,
           options: ["EM12 / SPI 32", "EM67", "No Interface"],
         },
       ],
@@ -225,8 +224,11 @@ export const xaloyQuote = generalQuote("xaloy-quote", "Xaloy", {
   attachmentLabel: "Completed Design Data Sheet (optional)",
 })
 
-export const quoteForms: Record<string, QuoteFormDefinition> = Object.fromEntries(
-  [seproRobotSizing, shibauraMachineSizing, advantageTcuSizing, advantageGeneralQuote, novatecQuote, xaloyQuote].map(
-    (d) => [d.id, d],
-  ),
-)
+const allForms = [seproRobotSizing, shibauraMachineSizing, advantageTcuSizing, advantageGeneralQuote, novatecQuote, xaloyQuote]
+
+// House rule: every form opens with the customer's contact info. Fail fast if one doesn't.
+for (const d of allForms) {
+  if (d.sections[0] !== contactSection) throw new Error(`Quote form "${d.id}" must start with contactSection`)
+}
+
+export const quoteForms: Record<string, QuoteFormDefinition> = Object.fromEntries(allForms.map((d) => [d.id, d]))

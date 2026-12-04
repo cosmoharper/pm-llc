@@ -7,7 +7,7 @@ Custom "Request a Quote" forms for each manufacturer on the Line Card, with emai
 | Vendor page | Request a Quote opens… | Required fields |
 | --- | --- | --- |
 | H-P Products | Vacuum conveying tubing order builder | Contact, tubing size + material |
-| Sepro Group | Robot sizing form (+ 3 file uploads) | Contact + IMM data |
+| Sepro Group | Robot sizing form (+ 3 file uploads) | Contact + machine make/model and tonnage |
 | Shibaura Machine | Machine sizing form | Contact only |
 | Advantage Engineering | Product chooser → TCU sizing form, or default form for chillers / cooling towers / central chilling | Contact only |
 | Xaloy | Fillable Injection / Extrusion Design Data Sheet PDFs + default form (attach the completed sheet) | Contact only |
@@ -23,8 +23,8 @@ Graham, DynaCon, Rapid, Bay Plastics and Nordson are unchanged (they still link 
 
 These are the requirements that aren't obvious from the code alone:
 
-- **Required fields are deliberately minimal.** Customers abandon forms with many required fields, and a one-line request ("quote a 500-ton machine") is enough to start a conversation. Contact info is always required (company, first & last name, email, phone, state). Sepro also requires the IMM data block, since the rep can look up machine drawings from make/model. Everything else is optional.
-- **Contact info goes at the top** of every form, for consistency.
+- **Required fields are deliberately minimal.** Customers abandon forms with many required fields, and a one-line request ("quote a 500-ton machine") is enough to start a conversation. Contact info is always required (company, first & last name, email, phone, state). Sepro also requires machine make/model and tonnage, since the rep can look up machine drawings from those; the rest of the IMM data block is optional. Everything else is optional.
+- **Contact info goes first** on every form, for consistency. `definitions.ts` throws at load time if a form's first section isn't `contactSection`.
 - **TCU sizing uses °F**, and the temperature dropdown implies water vs. oil, so there's no separate type field: 250°F (water), 300°F (water), 500°F (oil). Pump options include 7.5 HP.
 - **Advantage only has a sizing form for TCUs.** They're the high-volume product. Chillers, towers and central systems need an engineering conversation, so they get the default form with the product preselected.
 - **Xaloy DDS sheets stay PDFs, not web forms.** They're too detailed for customers to fill in on screen; they print them and gather the data.
