@@ -6,6 +6,7 @@ import { Footer } from "@/components/footer"
 import { useState } from "react"
 import Image from "next/image"
 import { salesRegions } from "@/lib/sales-reps"
+import { US_STATES } from "@/lib/us-states"
 
 // Headshot images for sales reps
 const repHeadshots: Record<string, string> = {
@@ -23,6 +24,7 @@ export default function ContactPlasticsMachineryPage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    state: "",
     reason: "Phone Call",
     message: ""
   })
@@ -53,6 +55,7 @@ export default function ContactPlasticsMachineryPage() {
         setFormData({
           name: "",
           email: "",
+          state: "",
           reason: "Phone Call",
           message: ""
         })
@@ -124,6 +127,21 @@ export default function ContactPlasticsMachineryPage() {
                   required
                   disabled={isSubmitting}
                 />
+              </div>
+              <div>
+                <select
+                  aria-label="State"
+                  value={formData.state}
+                  onChange={(e) => setFormData({...formData, state: e.target.value})}
+                  className={`w-full px-4 py-3 border border-gray-300 bg-white focus:outline-none focus:border-[#F9D85C] ${formData.state ? "text-[#1a1a1a]" : "text-gray-500"}`}
+                  required
+                  disabled={isSubmitting}
+                >
+                  <option value="">State (routes you to your regional rep)</option>
+                  {US_STATES.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
               </div>
               <div className="flex gap-6">
                 <label className="flex items-center gap-2 cursor-pointer">

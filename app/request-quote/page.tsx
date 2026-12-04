@@ -4,6 +4,7 @@ import React from "react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useState } from "react"
+import { US_STATES } from "@/lib/us-states"
 
 export default function RequestQuotePage() {
   const [formData, setFormData] = useState({
@@ -11,6 +12,7 @@ export default function RequestQuotePage() {
     email: "",
     phone: "",
     company: "",
+    state: "",
     message: ""
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -40,6 +42,7 @@ export default function RequestQuotePage() {
           email: "",
           phone: "",
           company: "",
+          state: "",
           message: ""
         })
       } else {
@@ -133,6 +136,26 @@ export default function RequestQuotePage() {
               className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#F9D85C]"
               disabled={isSubmitting}
             />
+          </div>
+
+          <div>
+            <label htmlFor="state" className="block text-[#1a1a1a] font-medium mb-2">
+              State <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="state"
+              value={formData.state}
+              onChange={(e) => setFormData({...formData, state: e.target.value})}
+              className="w-full px-4 py-3 border border-gray-300 bg-white focus:outline-none focus:border-[#F9D85C]"
+              required
+              disabled={isSubmitting}
+            >
+              <option value="">Select a state…</option>
+              {US_STATES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-600 mt-1">Used to route your request to your regional sales rep.</p>
           </div>
 
           <div>

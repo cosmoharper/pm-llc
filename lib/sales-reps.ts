@@ -24,3 +24,19 @@ export function getRepsForState(state: string | undefined | null): SalesRep[] {
   const region = salesRegions.find((r) => r.name.toLowerCase() === state.trim().toLowerCase())
   return region ? region.reps : []
 }
+
+/**
+ * Recipients for a form submission: the primary inbox plus every rep covering the customer's state
+ * (deduped, case-insensitive). States without a rep go to the primary inbox only.
+ */
+export function recipientsForState(primary: string, state: string | undefined | null) {
+  const reps = getRepsForState(state)
+  const seen = new Set<string>()
+  const to = [primary, ...reps.map((r) => r.email)].filter((e) => {
+    const k = e.toLowerCase()
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
+  return { to, repNames: reps.map((r) => r.name) }
+}

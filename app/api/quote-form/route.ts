@@ -2,7 +2,7 @@ import { Resend } from "resend"
 import { NextResponse } from "next/server"
 import { quoteForms } from "@/lib/quote-forms/definitions"
 import { MAX_UPLOAD_BYTES, requestTitle } from "@/lib/quote-forms/types"
-import { getRepsForState } from "@/lib/sales-reps"
+import { recipientsForState } from "@/lib/sales-reps"
 import { HP_SIZES, HP_MATERIALS, type HpSystemBlock } from "@/lib/quote-forms/hp-parts"
 import {
   renderSchemaFormEmail,
@@ -19,18 +19,9 @@ function bad(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status })
 }
 
-/** Office inbox + regional reps for the customer's state (deduped, case-insensitive). */
+/** Office inbox + regional reps for the customer's state. */
 function recipientsFor(state: string) {
-  const office = process.env.QUOTE_FORM_EMAIL || "office@pm-llc.net"
-  const reps = getRepsForState(state)
-  const seen = new Set<string>()
-  const to = [office, ...reps.map((r) => r.email)].filter((e) => {
-    const k = e.toLowerCase()
-    if (seen.has(k)) return false
-    seen.add(k)
-    return true
-  })
-  return { to, repNames: reps.map((r) => r.name) }
+  return recipientsForState(process.env.QUOTE_FORM_EMAIL || "office@pm-llc.net", state)
 }
 
 async function send(opts: {

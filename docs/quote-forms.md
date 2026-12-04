@@ -33,7 +33,7 @@ These are the requirements that aren't obvious from the code alone:
   - "Add Additional Size or Material" adds another empty block below. There's one submit button for the whole order, so the customer reviews everything before sending.
   - Fittings are not filtered by tubing material: aluminum material lines commonly use stainless elbows.
   - Step 3 accepts up to 3 hand sketches / layout photos or PDFs (field `sketch`), attached to the office email. Photos are resized in the browser (`components/quote-forms/compress-image.ts`, max 2000 px JPEG) so phone pictures fit the 4 MB limit.
-- **Routing:** every submission goes to the office inbox plus all reps covering the customer's state (Georgia → three reps, North Carolina → two). States with no rep go to the office only.
+- **Routing:** every submission goes to the office inbox plus all reps covering the customer's state (Georgia → three reps, North Carolina → two). States with no rep go to the office only. The general `/request-quote` page and the Contact page form also ask for State and route the same way, through `/api/send-email`: quotes go to the office inbox, and contact messages go to `CONTACT_EMAIL` (default `info@pm-llc.net`), plus reps in both cases. Shared helper: `recipientsForState()` in `lib/sales-reps.ts`.
 - **Novatec** has no sizing form: the product line is too broad for one form to be useful.
 - "Downstream extrusion products" was removed from the Novatec page; Novatec no longer sells them.
 
@@ -88,6 +88,7 @@ The server re-resolves every part number against this catalog, so unknown parts 
 | Variable | Purpose |
 | --- | --- |
 | `RESEND_API_KEY` | Already set in Vercel (shared with the existing contact form) |
+| `CONTACT_EMAIL` | Contact page inbox, defaults to `info@pm-llc.net` |
 | `RESEND_FROM_EMAIL` | Sender, defaults to `noreply@pm-llc.net` |
 | `QUOTE_FORM_EMAIL` | Office inbox, defaults to `office@pm-llc.net` |
 | `QUOTE_FORM_DRY_RUN` | `1` = log emails to the server console instead of sending. **Local only — never set in Vercel.** |
@@ -101,7 +102,7 @@ pnpm install
 QUOTE_FORM_DRY_RUN=1 RESEND_API_KEY=re_dummy pnpm dev
 ```
 
-Open any vendor page with `#quote`, submit, and the routed recipients and email HTML print in the terminal. `pnpm build` also needs `RESEND_API_KEY` set to any value, because the older `/api/send-email` route constructs its Resend client at import time.
+Open any vendor page with `#quote`, submit, and the routed recipients and email HTML print in the terminal. `pnpm build` no longer needs `RESEND_API_KEY`.
 
 To regenerate the Xaloy PDFs after editing the script:
 
