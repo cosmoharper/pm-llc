@@ -8,7 +8,10 @@ export type Brand = {
   /**
    * Official logo artwork for the homepage logo bar (dark/colored on a light background).
    * Leave unset until we have the real file: the bar then shows the brand name as a text wordmark.
-   * Note: the *.svg and 1024px *.jpg files in /images/brands/logos are placeholders/look-alikes, not official logos.
+   * Official artwork lives in /images/brands/logos/official: Shibaura, Graham and Xaloy SVGs from the vendors'
+   * websites; Novatec, Rapid and DynaCon cut from PM's own line card PDF; Sepro from the client's vendor-logos folder.
+   * The *.svg and 1024px *.jpg files directly in /images/brands/logos
+   * are placeholders/look-alikes, not official logos.
    */
   barLogo?: string
   shortDescription: string
@@ -19,6 +22,7 @@ export const brands: Brand[] = [
   {
     name: "Shibaura Machine",
     slug: "shibaura-machine",
+    barLogo: "/images/brands/logos/official/shibaura.svg",
     image: "/images/brands/shibaura.jpg",
     logo: "/images/brands/logos/shibaura-logo.svg",
     shortDescription: "High precision electric and servo hydraulic molding machines",
@@ -27,6 +31,7 @@ export const brands: Brand[] = [
   {
     name: "Graham Engineering",
     slug: "graham-engineering",
+    barLogo: "/images/brands/logos/official/graham.svg",
     image: "/images/brands/graham.jpg",
     logo: "/images/brands/logos/graham-logo.svg",
     shortDescription: "Stand-alone extruders, co-extruders and complete extrusion systems",
@@ -35,6 +40,7 @@ export const brands: Brand[] = [
   {
     name: "Xaloy",
     slug: "xaloy",
+    barLogo: "/images/brands/logos/official/xaloy.svg",
     image: "/images/brands/xaloy.jpg",
     logo: "/images/brands/logos/xaloy-logo.svg",
     shortDescription: "Screws, barrels and front-end components for extrusion and injection",
@@ -52,6 +58,7 @@ export const brands: Brand[] = [
   {
     name: "Rapid Granulator",
     slug: "rapid-granulator",
+    barLogo: "/images/brands/logos/official/rapid.png",
     image: "/images/brands/rapid.jpg",
     logo: "/images/brands/logos/rapid-logo.svg",
     shortDescription: "High-quality granulators for plastic recycling and size reduction",
@@ -60,6 +67,7 @@ export const brands: Brand[] = [
   {
     name: "Novatec",
     slug: "novatec",
+    barLogo: "/images/brands/logos/official/novatec.png",
     image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Image%20%281%29.png-WMliaaHBU7C8wSx0t6Rqv9mxcWyhqU.jpeg",
     logo: "/images/brands/logos/novatec-logo.png",
     shortDescription: "Resin dryers, conveying and blending systems for plastics",
@@ -68,6 +76,7 @@ export const brands: Brand[] = [
   {
     name: "DynaCon",
     slug: "dynacon",
+    barLogo: "/images/brands/logos/official/dynacon.png",
     image: "/images/brands/dynacon.jpg",
     logo: "/images/brands/logos/dynacon-logo.svg",
     shortDescription: "Flexible modular conveyor systems for manufacturing",
@@ -76,6 +85,7 @@ export const brands: Brand[] = [
   {
     name: "Sepro Group",
     slug: "sepro-group",
+    barLogo: "/images/brands/logos/official/sepro.png",
     image: "/images/brands/sepro.jpg",
     logo: "/images/brands/logos/sepro-logo.svg",
     shortDescription: "3-axis, 5-axis and 6-axis robots for injection molding",

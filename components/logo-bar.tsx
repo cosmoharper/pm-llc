@@ -20,7 +20,7 @@ export function LogoBar() {
                 className="group flex items-center justify-center h-12 w-24 md:h-14 md:w-36 transition"
               >
                 {brand.barLogo ? (
-                  <span className="relative block w-full h-full grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition">
+                  <span className="relative block w-full h-full opacity-90 group-hover:opacity-100 group-hover:scale-105 transition">
                     <Image src={brand.barLogo} alt={`${brand.name} logo`} fill sizes="144px" className="object-contain" />
                   </span>
                 ) : (
