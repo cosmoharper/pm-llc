@@ -2,6 +2,7 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import Link from "next/link"
 import Image from "next/image"
+import { GuidelineQuoteCta } from "@/components/quote-forms/guideline-quote-cta"
 
 export const metadata = {
   title: "Water Sizing | Plastics Machinery, LLC",
@@ -48,6 +49,7 @@ export default function WaterSizingPage() {
 
           {/* Main Content */}
           <div className="flex-1 space-y-6">
+            <GuidelineQuoteCta vendor="Advantage Engineering" slug="advantage-engineering" blurb="chillers, temperature control units and cooling towers." />
             {/* Header Image */}
             <div className="mb-2">
               <Image

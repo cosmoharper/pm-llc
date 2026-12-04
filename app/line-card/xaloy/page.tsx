@@ -2,6 +2,8 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import Link from "next/link"
 import Image from "next/image"
+import { QuoteModal } from "@/components/quote-forms/quote-modal"
+import { XaloyQuote, XaloyDdsLinks } from "@/components/quote-forms/xaloy-quote"
 
 export const metadata = {
   title: "Xaloy | Plastics Machinery, LLC",
@@ -57,21 +59,26 @@ export default function XaloyPage() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <Link 
-                href="/request-quote" 
-                className="inline-block bg-[#F9D85C] hover:bg-[#E5C654] text-[#1a1a1a] font-bold px-6 py-3 transition-colors"
-              >
-                Request a Quote
-              </Link>
+              <QuoteModal title="Request a Quote" vendor="Xaloy" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors cursor-pointer">
+                <XaloyQuote />
+              </QuoteModal>
               <Link 
                 href="/contact-plastics-machinery" 
-                className="inline-block bg-[#1a1a1a] hover:bg-[#333333] text-white font-bold px-6 py-3 transition-colors"
+                className="inline-block bg-black hover:bg-black/80 text-white px-6 py-3 transition-colors"
               >
                 Contact Us
               </Link>
             </div>
           </div>
         </div>
+
+        <section className="mt-12">
+          <h2 className="text-xl font-bold text-[#1a1a1a] mb-2">Design Data Sheets</h2>
+          <p className="text-[#1a1a1a] mb-4">
+            Download, fill in and print — or attach the completed sheet to your quote request.
+          </p>
+          <XaloyDdsLinks />
+        </section>
       </div>
 
       <Footer />

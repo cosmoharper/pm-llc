@@ -2,6 +2,9 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import Link from "next/link"
 import Image from "next/image"
+import { QuoteModal } from "@/components/quote-forms/quote-modal"
+import { SchemaForm } from "@/components/quote-forms/schema-form"
+import { novatecQuote } from "@/lib/quote-forms/definitions"
 
 export const metadata = {
   title: "Novatec | Plastics Machinery, LLC",
@@ -79,7 +82,7 @@ export default function NovatecPage() {
               NOVATEC, Inc. is the largest U.S. based manufacturer of resin dryers for the plastics industry.
             </p>
             <p className="text-lg text-[#1a1a1a] mb-6">
-              We combine Plastics Drying, Plastics Conveying and Plastics Blending with Downstream Extrusion Products to design and install complete Central Plastics Drying and Conveying Systems.
+              We combine Plastics Drying, Plastics Conveying and Plastics Blending to design and install complete Central Plastics Drying and Conveying Systems.
             </p>
 
             <h2 className="text-xl font-bold text-[#1a1a1a] mb-4">Products</h2>
@@ -87,7 +90,6 @@ export default function NovatecPage() {
               <li>Resin dryers</li>
               <li>Conveying systems</li>
               <li>Blending equipment</li>
-              <li>Downstream extrusion products</li>
               <li>Central drying and conveying systems</li>
             </ul>
 
@@ -96,15 +98,12 @@ export default function NovatecPage() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <Link 
-                href="/request-quote" 
-                className="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors"
-              >
-                Request a Quote
-              </Link>
+              <QuoteModal title="Quote / Site Visit Request" vendor="Novatec" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors cursor-pointer">
+                <SchemaForm definition={novatecQuote} />
+              </QuoteModal>
               <Link 
                 href="/contact-plastics-machinery" 
-                className="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors"
+                className="inline-block bg-black hover:bg-black/80 text-white px-6 py-3 transition-colors"
               >
                 Contact Us
               </Link>

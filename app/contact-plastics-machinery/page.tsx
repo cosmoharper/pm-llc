@@ -5,6 +5,7 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useState } from "react"
 import Image from "next/image"
+import { salesRegions } from "@/lib/sales-reps"
 
 // Headshot images for sales reps
 const repHeadshots: Record<string, string> = {
@@ -66,47 +67,7 @@ export default function ContactPlasticsMachineryPage() {
     }
   }
 
-  const regions = [
-    {
-      name: "Tennessee",
-      reps: [
-        { name: "Sam Shellabarger", phone: "(615) 771-0014 x101", email: "sam@pm-llc.net" }
-      ]
-    },
-    {
-      name: "South Carolina",
-      reps: [
-        { name: "Luke Miller", phone: "(864) 434-0596", email: "luke@pm-llc.net" }
-      ]
-    },
-    {
-      name: "North Carolina",
-      reps: [
-        { name: "Allen Reeves", phone: "(828) 464-2501", email: "allen@pm-llc.net" },
-        { name: "Charles Husain", phone: "(336) 749-9107", email: "chas@pm-LLC.net" }
-      ]
-    },
-    {
-      name: "Georgia",
-      reps: [
-        { name: "John Greer", phone: "(678) 792-3470", email: "john@pm-llc.net" },
-        { name: "Chuck Thiele, Jr.", phone: "(205) 767-7550", email: "chuck@pm-llc.net" },
-        { name: "Luke Miller", phone: "(864) 434-0596", email: "luke@pm-llc.net" }
-      ]
-    },
-    {
-      name: "Alabama",
-      reps: [
-        { name: "Chuck Thiele, Jr.", phone: "(205) 767-7550", email: "chuck@pm-llc.net" }
-      ]
-    },
-    {
-      name: "Mississippi",
-      reps: [
-        { name: "Chuck Thiele, Jr.", phone: "(205) 767-7550", email: "chuck@pm-llc.net" }
-      ]
-    }
-  ]
+  const regions = salesRegions
 
   return (
     <main className="min-h-screen">

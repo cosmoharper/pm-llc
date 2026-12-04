@@ -2,6 +2,7 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import Link from "next/link"
 import Image from "next/image"
+import { GuidelineQuoteCta } from "@/components/quote-forms/guideline-quote-cta"
 
 export const metadata = {
   title: "Drying and Conveying | Plastics Machinery, LLC",
@@ -48,6 +49,7 @@ export default function DryingAndConveyingPage() {
 
           {/* Main Content */}
           <div className="flex-1">
+            <GuidelineQuoteCta vendor="Novatec" slug="novatec" blurb="resin dryers, conveying and blending systems." />
             {/* Product Images Row */}
             <div className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="group rounded-lg overflow-hidden shadow-sm border border-gray-200 bg-white">

@@ -6,6 +6,7 @@ import Link from "next/link"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import Script from "next/script"
 import Image from "next/image"
+import { GuidelineQuoteCta } from "@/components/quote-forms/guideline-quote-cta"
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -83,6 +84,7 @@ export default function ScrewAndBarrelRebuildingPage() {
 
           {/* Main Content */}
           <div className="flex-1">
+            <GuidelineQuoteCta vendor="Xaloy" slug="xaloy" blurb="screws, barrels and front-end components. Design Data Sheets available." />
             {/* Header Image */}
             <div className="mb-8">
               <Image
