@@ -63,12 +63,13 @@ export default function HPProductsPage() {
               <QuoteModal
                 title="Vacuum Conveying Quote"
                 vendor="H-P Products"
+                buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors"
               >
                 <HpTubingForm />
               </QuoteModal>
               <Link
                 href="/contact-plastics-machinery"
-                className="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors"
+                className="inline-block bg-black hover:bg-black/80 text-white px-6 py-3 transition-colors"
               >
                 Contact Us
               </Link>
