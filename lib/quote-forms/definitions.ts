@@ -101,6 +101,7 @@ export const shibauraMachineSizing: QuoteFormDefinition = {
     contactSection,
     {
       title: "Part/Mold Information",
+      columns: 1,
       fields: [
         { name: "productName", label: "Name of Product", kind: "text" },
         { name: "industry", label: "Industry", kind: "text" },
@@ -114,6 +115,7 @@ export const shibauraMachineSizing: QuoteFormDefinition = {
     },
     {
       title: "Machine / Process Requirements (Current Machine)",
+      columns: 1,
       fields: [
         { name: "machineTonnage", label: "Machinery Type/Size", unit: "tonnage", kind: "text" },
         { name: "machineType", label: "Machine", kind: "radio", options: ["Hydraulic", "Servo Hydraulic", "All Electric"] },
@@ -182,13 +184,14 @@ function generalQuote(
       contactSection,
       {
         title: "Your Request",
+        description: "How can we help?",
         fields: [
           ...(opts.products
             ? [{ name: "product", label: "Product", kind: "select" as const, options: opts.products, full: true }]
             : []),
           {
             name: "message",
-            label: "How can we help?",
+            label: "",
             kind: "textarea" as const,
             full: true,
             placeholder: "Tell us about your application, or request a site visit / engineering review.",

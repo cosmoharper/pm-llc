@@ -1,17 +1,23 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { ADVANTAGE_PRODUCTS, advantageGeneralQuote, advantageTcuSizing } from "@/lib/quote-forms/definitions"
-import { SchemaForm } from "./schema-form"
+import { useState } from "react";
+import {
+  ADVANTAGE_PRODUCTS,
+  advantageGeneralQuote,
+  advantageTcuSizing,
+} from "@/lib/quote-forms/definitions";
+import { SchemaForm } from "./schema-form";
 
 /** Advantage: pick a product first. TCUs get the sizing form; everything else gets the default quote form. */
 export function AdvantageQuote() {
-  const [product, setProduct] = useState<string | null>(null)
+  const [product, setProduct] = useState<string | null>(null);
 
   if (!product) {
     return (
       <div className="space-y-4">
-        <p className="text-[#1a1a1a] font-semibold">What would you like a quote on?</p>
+        <p className="text-[#1a1a1a] font-semibold">
+          What would you like a quote on?
+        </p>
         <div className="grid sm:grid-cols-2 gap-3">
           {ADVANTAGE_PRODUCTS.map((p) => (
             <button
@@ -22,25 +28,35 @@ export function AdvantageQuote() {
             >
               {p}
               {p === "Temperature Control Units" && (
-                <span className="block text-sm font-normal text-gray-600 mt-1">TCU sizing form</span>
+                <span className="block text-sm font-normal text-gray-600 mt-1">
+                  TCU sizing form
+                </span>
               )}
             </button>
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="space-y-4">
-      <button type="button" onClick={() => setProduct(null)} className="text-sm text-[#367CA4] hover:underline">
+      <button
+        type="button"
+        onClick={() => setProduct(null)}
+        className="text-sm text-[#367CA4] hover:underline cursor-pointer"
+      >
         ← Choose a different product
       </button>
       {product === "Temperature Control Units" ? (
         <SchemaForm definition={advantageTcuSizing} />
       ) : (
-        <SchemaForm key={product} definition={advantageGeneralQuote} initialValues={{ product }} />
+        <SchemaForm
+          key={product}
+          definition={advantageGeneralQuote}
+          initialValues={{ product }}
+        />
       )}
     </div>
-  )
+  );
 }
