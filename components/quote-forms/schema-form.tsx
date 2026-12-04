@@ -3,7 +3,7 @@
 import type React from "react"
 import { useRef, useState } from "react"
 import { MAX_UPLOAD_BYTES, type FormField, type QuoteFormDefinition } from "@/lib/quote-forms/types"
-import { ConsentNote, FieldLabel, SectionHeading, StateSelect, SubmitStatus, inputClass } from "./form-controls"
+import { ConsentNote, FieldLabel, NewSectionHeading, StateSelect, SubmitStatus, inputClass } from "./form-controls"
 
 export function SchemaForm({
   definition,
@@ -95,7 +95,7 @@ export function SchemaForm({
       case "radio":
         return (
           <fieldset key={field.name} className={field.full ? "md:col-span-2" : ""}>
-            <legend className="block text-sm font-semibold text-[#1a1a1a] mb-1.5">
+            <legend className="block text-xs text-gray-600 mb-1.5">
               {prefix && <span className="text-gray-600 mr-1">{prefix}</span>}
               {field.label}
               {field.required && <span className="text-red-600"> *</span>}
@@ -163,9 +163,9 @@ export function SchemaForm({
         <span className="text-red-600">*</span> Indicates required field
       </p>
 
-      {definition.sections.map((section) => (
+      {definition.sections.map((section, si) => (
         <section key={section.title}>
-          <SectionHeading title={section.title} description={section.description} />
+          <NewSectionHeading number={String(si + 1)} title={section.title} description={section.description} />
           <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
             {section.fields.map((f, i) => renderField(f, i, section.numbered))}
           </div>
@@ -176,7 +176,7 @@ export function SchemaForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-8 py-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-black hover:bg-black/80 text-white px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         {isSubmitting ? "Submitting…" : definition.submitLabel ?? "Submit"}
       </button>
