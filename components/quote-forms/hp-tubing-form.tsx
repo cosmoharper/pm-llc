@@ -558,7 +558,7 @@ export function HpTubingForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full md:w-fit bg-[#367CA4] hover:bg-[#2d6a8f] whitespace-nowrap text-white px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full md:w-fit bg-black hover:bg-black/80 whitespace-nowrap text-white px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSubmitting ? "Submitting…" : "Submit Quote Request"}
         </button>
