@@ -396,7 +396,13 @@ export function HpTubingForm() {
                                           updateLines(block.key, cat.id, (ls) =>
                                             ls.map((l, i) =>
                                               i === li
-                                                ? { ...l, part: e.target.value }
+                                                ? {
+                                                    ...l,
+                                                    part: e.target.value,
+                                                    qty: e.target.value
+                                                      ? "1"
+                                                      : "",
+                                                  }
                                                 : l,
                                             ),
                                           )
@@ -496,7 +502,7 @@ export function HpTubingForm() {
           type="button"
           onClick={addBlock}
           disabled={isSubmitting}
-          className="flex justify-center items-center gap-2 w-full border border-dashed border-gray-300 text-gray-600 px-5 py-3 transition-colors bg-gray-100 hover:bg-gray-200 cursor-pointer text-sm"
+          className="flex justify-center items-center gap-2 w-full border border-dashed border-gray-300 text-gray-600 px-5 py-2 transition-colors bg-gray-100 hover:bg-gray-200 cursor-pointer text-sm"
         >
           <Plus className="w-4 h-4" /> Add another tubing size or material
         </button>
@@ -547,14 +553,12 @@ export function HpTubingForm() {
       )}
 
       {/* "Footer" */}
-      <section
-      // className="fixed border border-t border-gray-600 border-2 flex items-center gap-2 justify-between"
-      >
+      <section className="flex flex-col md:flex-row items-center gap-4 justify-between">
         <ConsentNote />
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-8 py-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full md:w-fit bg-[#367CA4] hover:bg-[#2d6a8f] whitespace-nowrap text-white px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSubmitting ? "Submitting…" : "Submit Quote Request"}
         </button>
