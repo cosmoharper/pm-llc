@@ -48,6 +48,29 @@ export function SectionHeading({
   );
 }
 
+export function NewSectionHeading({
+  number,
+  title,
+  description,
+}: {
+  number: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div className="flex items-center justify-start gap-2">
+      <div className="w-8 h-8 flex justify-center items-center text-white bg-[#367CA4]">
+        {number}
+      </div>
+
+      <div className="space-y-0.5">
+        <p className="font-bold">{title}</p>
+        {description && <p className="text-sm text-gray-600">{description}</p>}
+      </div>
+    </div>
+  );
+}
+
 export function StateSelect(
   props: React.SelectHTMLAttributes<HTMLSelectElement>,
 ) {
@@ -95,7 +118,7 @@ export function SubmitStatus({
 
 export function ConsentNote() {
   return (
-    <p className="text-sm text-gray-600">
+    <p className="text-xs text-gray-600">
       By submitting this form, you consent to be contacted by Plastics
       Machinery, LLC regarding your inquiry. Your information will not be shared
       with third parties.

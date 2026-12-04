@@ -19,7 +19,7 @@ import {
 import {
   ConsentNote,
   FieldLabel,
-  SectionHeading,
+  NewSectionHeading,
   StateSelect,
   SubmitStatus,
   inputClass,
@@ -185,19 +185,23 @@ export function HpTubingForm() {
       onSubmit={handleSubmit}
       className="space-y-8 scroll-mt-24"
     >
-      <SubmitStatus status={status} error={error} />
-      <p className="text-[#1a1a1a]">
-        Build your vacuum conveying order below. Pick each item by description
-        and enter a quantity — add another system if you need a different tubing
-        size or material (for example, stainless material lines and aluminum
-        vacuum lines).
-      </p>
-      <p className="text-sm text-gray-600">
-        <span className="text-red-600">*</span> Indicates required field
-      </p>
+      {/* Intro */}
+      <section className="space-y-2">
+        <SubmitStatus status={status} error={error} />
+        <p className="text-[#1a1a1a]">
+          Build your vacuum conveying order below. Pick each item by description
+          and enter a quantity — add another system if you need a different
+          tubing size or material (for example, stainless material lines and
+          aluminum vacuum lines).
+        </p>
+        <p className="text-sm text-gray-600">
+          <span className="text-red-600">*</span> Indicates required field
+        </p>
+      </section>
 
-      <section>
-        <SectionHeading title="Customer Contact Information" />
+      {/* Step 1 - User Info */}
+      <section className="space-y-4">
+        <NewSectionHeading title="Your Information" number="1" />
         <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
           {contactField("company", "Company", "text")}
           {contactField("name", "Name", "text")}
@@ -222,262 +226,289 @@ export function HpTubingForm() {
         </div>
       </section>
 
-      {blocks.map((block, bi) => {
-        const size = block.size || undefined;
-        const sticks = sticksForLength(Number(block.length));
-        return (
-          <section key={block.key} className="border-2 border-gray-200">
-            <div className="flex items-center justify-between bg-[#367CA4] text-white px-4 py-2">
-              <h3 className="font-bold">
-                Vacuum Conveying Tubing 2.0"–4.0"
-                {blocks.length > 1 ? ` — System ${bi + 1}` : ""}
-              </h3>
+      {/* Step 2 - Products */}
+      <section className="space-y-4">
+        <NewSectionHeading
+          title="Build Your Order"
+          description="Choose a size and material, then add only the fittings you need."
+          number="2"
+        />
+
+        {blocks.map((block, bi) => {
+          const size = block.size || undefined;
+          const sticks = sticksForLength(Number(block.length));
+          return (
+            <section key={block.key} className="border-2 border-gray-200">
+              <div className="flex items-center justify-between bg-[#367CA4] text-white px-4 py-2">
+                <h3 className="font-bold">
+                  Vacuum Conveying Tubing 2.0"–4.0"
+                  {blocks.length > 1 ? ` — System ${bi + 1}` : ""}
+                </h3>
+              </div>
+
+              <div className="p-4 space-y-6">
+                <div
+                  className="space-y-4"
+                  // className="grid md:grid-cols-3 gap-x-6 gap-y-4"
+                >
+                  <fieldset>
+                    <legend className="block text-xs text-gray-600 mb-1.5">
+                      Tubing Material<span className="text-red-600"> *</span>
+                    </legend>
+                    <div className="flex gap-5 pt-2">
+                      {HP_MATERIALS.map((m) => (
+                        <label
+                          key={m}
+                          className="inline-flex items-center gap-2 cursor-pointer"
+                        >
+                          <input
+                            type="radio"
+                            name={`hp-material-${block.key}`}
+                            value={m}
+                            required
+                            disabled={isSubmitting}
+                            checked={block.material === m}
+                            onChange={() =>
+                              updateBlock(block.key, (b) => ({
+                                ...b,
+                                material: m,
+                              }))
+                            }
+                            className="accent-[#367CA4] w-4 h-4"
+                          />
+                          {m}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <div>
+                    <FieldLabel
+                      htmlFor={`hp-size-${block.key}`}
+                      label="OD Tubing Size"
+                      required
+                    />
+                    <select
+                      id={`hp-size-${block.key}`}
+                      required
+                      disabled={isSubmitting}
+                      value={block.size}
+                      onChange={(e) =>
+                        updateBlock(block.key, (b) => ({
+                          ...b,
+                          size: e.target.value as HpSize,
+                          lines: {},
+                        }))
+                      }
+                      className={inputClass}
+                    >
+                      <option value="">Choose…</option>
+                      {HP_SIZES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}"
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <FieldLabel
+                      htmlFor={`hp-length-${block.key}`}
+                      label="Total Tubing Length"
+                      unit="ft"
+                      required
+                    />
+                    <input
+                      id={`hp-length-${block.key}`}
+                      type="number"
+                      min={0}
+                      step={TUBE_STICK_FEET}
+                      inputMode="numeric"
+                      disabled={isSubmitting}
+                      value={block.length}
+                      onChange={(e) =>
+                        updateBlock(block.key, (b) => ({
+                          ...b,
+                          length: e.target.value,
+                        }))
+                      }
+                      onBlur={() =>
+                        updateBlock(block.key, (b) =>
+                          Number(b.length) > 0
+                            ? {
+                                ...b,
+                                length: String(
+                                  sticksForLength(Number(b.length)) *
+                                    TUBE_STICK_FEET,
+                                ),
+                              }
+                            : b,
+                        )
+                      }
+                      className={inputClass}
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Sold in 20 ft lengths.
+                      {sticks > 0 &&
+                        ` ${sticks} × 20 ft = ${sticks * TUBE_STICK_FEET} ft.`}
+                    </p>
+                  </div>
+                </div>
+
+                {!size ? (
+                  <p className="text-sm italic">
+                    Please choose a tubing size to see the available fittings.
+                  </p>
+                ) : (
+                  GROUPS.map((group) => {
+                    const cats = HP_CATEGORIES.filter(
+                      (c) =>
+                        c.group === group && partsFor(size, c.id).length > 0,
+                    );
+                    if (!cats.length) return null;
+                    return (
+                      <div key={group}>
+                        <h4 className="font-bold text-[#1a1a1a] border-b-2 border-[#F9D85C] pb-1 mb-3">
+                          {group}
+                        </h4>
+                        <div className="space-y-4">
+                          {cats.map((cat) => {
+                            const options = partsFor(size, cat.id);
+                            const lines = block.lines[cat.id] ?? [
+                              { key: 0, part: "", qty: "" },
+                            ];
+                            return (
+                              // HERE
+                              <div key={cat.id} className="space-y-1.5">
+                                <p className="text-xs text-gray-600">
+                                  {cat.label}
+                                </p>
+
+                                <div className="space-y-2">
+                                  {lines.map((line, li) => (
+                                    <div key={line.key} className="flex gap-2">
+                                      <select
+                                        aria-label={`${cat.label} item`}
+                                        disabled={isSubmitting}
+                                        value={line.part}
+                                        onChange={(e) =>
+                                          updateLines(block.key, cat.id, (ls) =>
+                                            ls.map((l, i) =>
+                                              i === li
+                                                ? { ...l, part: e.target.value }
+                                                : l,
+                                            ),
+                                          )
+                                        }
+                                        className={`${inputClass} flex-1 min-w-0`}
+                                      >
+                                        <option value="">None</option>
+                                        {options.map((p) => (
+                                          <option key={p.part} value={p.part}>
+                                            {p.description}
+                                          </option>
+                                        ))}
+                                      </select>
+                                      <input
+                                        aria-label={`${cat.label} quantity`}
+                                        type="number"
+                                        min={0}
+                                        step={1}
+                                        inputMode="numeric"
+                                        placeholder="Qty"
+                                        disabled={isSubmitting || !line.part}
+                                        value={line.qty}
+                                        onChange={(e) =>
+                                          updateLines(block.key, cat.id, (ls) =>
+                                            ls.map((l, i) =>
+                                              i === li
+                                                ? { ...l, qty: e.target.value }
+                                                : l,
+                                            ),
+                                          )
+                                        }
+                                        className={`${inputClass.replace("w-full ", "")} w-24 shrink-0`}
+                                      />
+                                      {lines.length > 1 && (
+                                        <button
+                                          type="button"
+                                          aria-label="Remove line"
+                                          onClick={() =>
+                                            updateLines(
+                                              block.key,
+                                              cat.id,
+                                              (ls) =>
+                                                ls.filter((_, i) => i !== li),
+                                            )
+                                          }
+                                          className="px-2 text-gray-500 hover:text-red-600 cursor-pointer"
+                                        >
+                                          <Trash2 className="w-4 h-4" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {options.length > 1 && (
+                                  <button
+                                    aria-label={`Add another ${cat.label
+                                      .toLowerCase()
+                                      .replace(/\s*\(.*\)$/, "")}`}
+                                    type="button"
+                                    onClick={() =>
+                                      updateLines(block.key, cat.id, (ls) => [
+                                        ...ls,
+                                        { key: nextKey++, part: "", qty: "" },
+                                      ])
+                                    }
+                                    className="text-xs text-[#367CA4] hover:underline cursor-pointer "
+                                  >
+                                    + Add
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* HERE - tweak this button */}
               {blocks.length > 1 && (
                 <button
                   type="button"
                   onClick={() => removeBlock(block.key)}
-                  className="inline-flex items-center gap-1 text-sm hover:underline"
+                  className="w-full flex justify-center items-center gap-2 text-gray-600 px-5 py-2 transition-colors bg-gray-100 hover:bg-red-100 hover:text-red-600 cursor-pointer text-sm mt-4"
                 >
-                  <Trash2 className="w-4 h-4" /> Remove
+                  <Trash2 className="w-4 h-4" /> Remove Item
                 </button>
               )}
-            </div>
+            </section>
+          );
+        })}
 
-            <div className="p-4 space-y-6">
-              <div className="grid md:grid-cols-3 gap-x-6 gap-y-4">
-                <div>
-                  <FieldLabel
-                    htmlFor={`hp-size-${block.key}`}
-                    label="OD Tubing Size"
-                    required
-                  />
-                  <select
-                    id={`hp-size-${block.key}`}
-                    required
-                    disabled={isSubmitting}
-                    value={block.size}
-                    onChange={(e) =>
-                      updateBlock(block.key, (b) => ({
-                        ...b,
-                        size: e.target.value as HpSize,
-                        lines: {},
-                      }))
-                    }
-                    className={inputClass}
-                  >
-                    <option value="">Choose…</option>
-                    {HP_SIZES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}"
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <fieldset>
-                  <legend className="block text-xs text-gray-600 mb-1.5">
-                    Tubing Material<span className="text-red-600"> *</span>
-                  </legend>
-                  <div className="flex gap-5 pt-2">
-                    {HP_MATERIALS.map((m) => (
-                      <label
-                        key={m}
-                        className="inline-flex items-center gap-2 cursor-pointer"
-                      >
-                        <input
-                          type="radio"
-                          name={`hp-material-${block.key}`}
-                          value={m}
-                          required
-                          disabled={isSubmitting}
-                          checked={block.material === m}
-                          onChange={() =>
-                            updateBlock(block.key, (b) => ({
-                              ...b,
-                              material: m,
-                            }))
-                          }
-                          className="accent-[#367CA4] w-4 h-4"
-                        />
-                        {m}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <div>
-                  <FieldLabel
-                    htmlFor={`hp-length-${block.key}`}
-                    label="Total Tubing Length"
-                    unit="ft"
-                    required
-                  />
-                  <input
-                    id={`hp-length-${block.key}`}
-                    type="number"
-                    min={0}
-                    step={TUBE_STICK_FEET}
-                    inputMode="numeric"
-                    disabled={isSubmitting}
-                    value={block.length}
-                    onChange={(e) =>
-                      updateBlock(block.key, (b) => ({
-                        ...b,
-                        length: e.target.value,
-                      }))
-                    }
-                    onBlur={() =>
-                      updateBlock(block.key, (b) =>
-                        Number(b.length) > 0
-                          ? {
-                              ...b,
-                              length: String(
-                                sticksForLength(Number(b.length)) *
-                                  TUBE_STICK_FEET,
-                              ),
-                            }
-                          : b,
-                      )
-                    }
-                    className={inputClass}
-                    required
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Sold in 20 ft lengths.
-                    {sticks > 0 &&
-                      ` ${sticks} × 20 ft = ${sticks * TUBE_STICK_FEET} ft.`}
-                  </p>
-                </div>
-              </div>
+        <button
+          type="button"
+          onClick={addBlock}
+          disabled={isSubmitting}
+          className="flex justify-center items-center gap-2 w-full border border-dashed border-gray-300 text-gray-600 px-5 py-3 transition-colors bg-gray-100 hover:bg-gray-200 cursor-pointer text-sm"
+        >
+          <Plus className="w-4 h-4" /> Add another tubing size or material
+        </button>
+      </section>
 
-              {!size ? (
-                <p className="text-sm italic">
-                  Please choose a tubing size to see the available fittings.
-                </p>
-              ) : (
-                GROUPS.map((group) => {
-                  const cats = HP_CATEGORIES.filter(
-                    (c) => c.group === group && partsFor(size, c.id).length > 0,
-                  );
-                  if (!cats.length) return null;
-                  return (
-                    <div key={group}>
-                      <h4 className="font-bold text-[#1a1a1a] border-b-2 border-[#F9D85C] pb-1 mb-3">
-                        {group}
-                      </h4>
-                      <div className="space-y-4">
-                        {cats.map((cat) => {
-                          const options = partsFor(size, cat.id);
-                          const lines = block.lines[cat.id] ?? [
-                            { key: 0, part: "", qty: "" },
-                          ];
-                          return (
-                            // HERE
-                            <div key={cat.id}>
-                              <p className="text-xs text-gray-600 mb-1.5">
-                                {cat.label}
-                              </p>
-                              <div className="space-y-2">
-                                {lines.map((line, li) => (
-                                  <div key={line.key} className="flex gap-2">
-                                    <select
-                                      aria-label={`${cat.label} item`}
-                                      disabled={isSubmitting}
-                                      value={line.part}
-                                      onChange={(e) =>
-                                        updateLines(block.key, cat.id, (ls) =>
-                                          ls.map((l, i) =>
-                                            i === li
-                                              ? { ...l, part: e.target.value }
-                                              : l,
-                                          ),
-                                        )
-                                      }
-                                      className={`${inputClass} flex-1 min-w-0`}
-                                    >
-                                      <option value="">None</option>
-                                      {options.map((p) => (
-                                        <option key={p.part} value={p.part}>
-                                          {p.description}
-                                        </option>
-                                      ))}
-                                    </select>
-                                    <input
-                                      aria-label={`${cat.label} quantity`}
-                                      type="number"
-                                      min={0}
-                                      step={1}
-                                      inputMode="numeric"
-                                      placeholder="Qty"
-                                      disabled={isSubmitting || !line.part}
-                                      value={line.qty}
-                                      onChange={(e) =>
-                                        updateLines(block.key, cat.id, (ls) =>
-                                          ls.map((l, i) =>
-                                            i === li
-                                              ? { ...l, qty: e.target.value }
-                                              : l,
-                                          ),
-                                        )
-                                      }
-                                      className={`${inputClass.replace("w-full ", "")} w-24 shrink-0`}
-                                    />
-                                    {lines.length > 1 && (
-                                      <button
-                                        type="button"
-                                        aria-label="Remove line"
-                                        onClick={() =>
-                                          updateLines(block.key, cat.id, (ls) =>
-                                            ls.filter((_, i) => i !== li),
-                                          )
-                                        }
-                                        className="px-2 text-gray-500 hover:text-red-600"
-                                      >
-                                        <Trash2 className="w-4 h-4" />
-                                      </button>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                              {options.length > 1 && (
-                                <button
-                                  aria-label={`Add another ${cat.label
-                                    .toLowerCase()
-                                    .replace(/\s*\(.*\)$/, "")}`}
-                                  type="button"
-                                  onClick={() =>
-                                    updateLines(block.key, cat.id, (ls) => [
-                                      ...ls,
-                                      { key: nextKey++, part: "", qty: "" },
-                                    ])
-                                  }
-                                  className="mt-1 text-sm text-[#367CA4] hover:underline"
-                                >
-                                  + Add
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </section>
-        );
-      })}
-
-      <button
-        type="button"
-        onClick={addBlock}
-        disabled={isSubmitting}
-        className="inline-flex items-center gap-2 bg-[#F9D85C] hover:bg-[#E5C654] text-[#1a1a1a] font-bold px-5 py-3 transition-colors"
-      >
-        <Plus className="w-5 h-5" /> Add Additional Size or Material to Quote
-      </button>
-
-      <section>
-        <SectionHeading title="Special Requirements" />
+      {/* Step 3 - Special Requirements */}
+      <section className="space-y-4">
+        <NewSectionHeading
+          title="Anything Else?"
+          description="Optional - special requirements, a layout sketch description, timing, etc."
+          number="3"
+        />
         <textarea
           aria-label="Special requirements"
           rows={5}
@@ -488,8 +519,9 @@ export function HpTubingForm() {
         />
       </section>
 
+      {/* Summary */}
       {summary.some((s) => s.items.length) && (
-        <section className="bg-gray-50 border border-gray-200 p-4">
+        <section className="bg-[#F9D85C]/30 border border-[#F9D85C] p-4">
           <h3 className="font-bold text-[#1a1a1a] mb-3">Review Your Request</h3>
           {summary.map(
             (s) =>
@@ -514,14 +546,19 @@ export function HpTubingForm() {
         </section>
       )}
 
-      <ConsentNote />
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-8 py-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      {/* "Footer" */}
+      <section
+      // className="fixed border border-t border-gray-600 border-2 flex items-center gap-2 justify-between"
       >
-        {isSubmitting ? "Submitting…" : "Submit Quote Request"}
-      </button>
+        <ConsentNote />
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-8 py-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isSubmitting ? "Submitting…" : "Submit Quote Request"}
+        </button>
+      </section>
     </form>
   );
 }
