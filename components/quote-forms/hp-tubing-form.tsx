@@ -2,7 +2,10 @@
 
 import type React from "react";
 import { useMemo, useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Paperclip, Plus, Trash2, X } from "lucide-react";
+import { MAX_UPLOAD_BYTES } from "@/lib/quote-forms/types";
+import { compressImage } from "./compress-image";
+import { useBotGuard } from "@/components/bot-guard";
 import {
   HP_CATEGORIES,
   HP_MATERIALS,
@@ -13,6 +16,7 @@ import {
   sticksForLength,
   tubePart,
   type HpCategoryId,
+  type HpPart,
   type HpMaterial,
   type HpSize,
 } from "@/lib/quote-forms/hp-parts";
@@ -57,14 +61,38 @@ const GROUPS = [
   "Auxiliary Pieces",
 ] as const;
 
+/** Plain options, or <optgroup>s when parts carry a subgroup (e.g. the combined bends & elbows list). */
+function renderOptions(options: HpPart[]) {
+  const opt = (p: HpPart) => (
+    <option key={p.part} value={p.part}>
+      {p.description}
+    </option>
+  );
+  if (!options.some((p) => p.subgroup)) return options.map(opt);
+  const groups = new Map<string, HpPart[]>();
+  for (const p of options) {
+    const g = p.subgroup ?? "Other";
+    groups.set(g, [...(groups.get(g) ?? []), p]);
+  }
+  return [...groups].map(([label, parts]) => (
+    <optgroup key={label} label={label}>
+      {parts.map(opt)}
+    </optgroup>
+  ));
+}
+
 export function HpTubingForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const [contact, setContact] = useState(emptyContact);
   const [blocks, setBlocks] = useState<Block[]>(() => [newBlock()]);
   const [special, setSpecial] = useState("");
+  const [sketches, setSketches] = useState<File[]>([]);
+  const [sketchError, setSketchError] = useState<string>();
+  const sketchInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [error, setError] = useState<string>();
+  const guard = useBotGuard();
 
   const updateBlock = (key: number, fn: (b: Block) => Block) =>
     setBlocks((bs) => bs.map((b) => (b.key === key ? fn(b) : b)));
@@ -108,6 +136,24 @@ export function HpTubingForm() {
     [blocks],
   );
 
+  const MAX_SKETCHES = 3;
+  const addSketches = async (list: FileList | null) => {
+    setSketchError(undefined);
+    if (!list?.length) return;
+    const incoming = await Promise.all([...list].map((f) => compressImage(f)));
+    const next = [...sketches, ...incoming].slice(0, MAX_SKETCHES);
+    if (sketches.length + incoming.length > MAX_SKETCHES)
+      setSketchError(`Up to ${MAX_SKETCHES} files.`);
+    if (next.reduce((n, f) => n + f.size, 0) > MAX_UPLOAD_BYTES) {
+      setSketchError(
+        "Files must total 4 MB or less — try a smaller photo, or email it to your sales rep.",
+      );
+      return;
+    }
+    setSketches(next);
+    if (sketchInputRef.current) sketchInputRef.current.value = "";
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("idle");
@@ -137,15 +183,20 @@ export function HpTubingForm() {
     const body = new FormData();
     body.append("formId", "hp-tubing");
     body.append("payload", JSON.stringify(payload));
+    for (const f of sketches) body.append("sketch", f);
 
     setIsSubmitting(true);
+    let ok = false;
     try {
+      body.append("bot", JSON.stringify(await guard.getProof()));
       const res = await fetch("/api/quote-form", { method: "POST", body });
       if (res.ok) {
+        ok = true;
         setStatus("success");
         setContact(emptyContact);
         setBlocks([newBlock()]);
         setSpecial("");
+        setSketches([]);
         formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         const data = await res.json().catch(() => ({}));
@@ -156,6 +207,7 @@ export function HpTubingForm() {
       setStatus("error");
     } finally {
       setIsSubmitting(false);
+      guard.reset(ok);
     }
   };
 
@@ -410,11 +462,7 @@ export function HpTubingForm() {
                                         className={`${inputClass} flex-1 min-w-0`}
                                       >
                                         <option value="">None</option>
-                                        {options.map((p) => (
-                                          <option key={p.part} value={p.part}>
-                                            {p.description}
-                                          </option>
-                                        ))}
+                                        {renderOptions(options)}
                                       </select>
                                       <input
                                         aria-label={`${cat.label} quantity`}
@@ -512,7 +560,7 @@ export function HpTubingForm() {
       <section className="space-y-4">
         <NewSectionHeading
           title="Anything Else?"
-          description="Optional - special requirements, a layout sketch description, timing, etc."
+          description="Optional - special requirements, timing, etc. Attach a hand sketch or photo of your layout if you have one."
           number="3"
         />
         <textarea
@@ -523,6 +571,66 @@ export function HpTubingForm() {
           onChange={(e) => setSpecial(e.target.value)}
           className={`${inputClass} resize-y`}
         />
+
+        <div>
+          <FieldLabel htmlFor="hp-sketch" label="Sketch or Layout (image or PDF)" />
+          <input
+            ref={sketchInputRef}
+            id="hp-sketch"
+            type="file"
+            multiple
+            accept="image/*,.pdf,.heic,.heif"
+            disabled={isSubmitting || sketches.length >= MAX_SKETCHES}
+            onChange={(e) => addSketches(e.target.files)}
+            className="sr-only"
+          />
+          <label
+            htmlFor="hp-sketch"
+            className={`flex justify-center items-center gap-2 w-full border border-dashed border-gray-300 text-gray-600 px-5 py-3 transition-colors bg-gray-100 text-sm ${
+              isSubmitting || sketches.length >= MAX_SKETCHES
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:bg-gray-200 cursor-pointer"
+            }`}
+          >
+            <Paperclip className="w-4 h-4" />
+            {sketches.length ? "Add another file" : "Upload a photo or file of your sketch"}
+          </label>
+          <p className="text-xs text-gray-600 mt-1">
+            Up to {MAX_SKETCHES} files, 4 MB total. Photos are resized automatically.
+          </p>
+          {sketchError && (
+            <p role="alert" className="text-xs text-red-600 mt-1">
+              {sketchError}
+            </p>
+          )}
+          {sketches.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {sketches.map((f, i) => (
+                <li
+                  key={`${f.name}-${i}`}
+                  className="flex items-center justify-between gap-3 border border-gray-200 px-3 py-2 text-sm"
+                >
+                  <span className="truncate">{f.name}</span>
+                  <span className="flex items-center gap-3 shrink-0 text-gray-500">
+                    {(f.size / 1024 / 1024).toFixed(1)} MB
+                    <button
+                      type="button"
+                      aria-label={`Remove ${f.name}`}
+                      disabled={isSubmitting}
+                      onClick={() => {
+                        setSketchError(undefined);
+                        setSketches((s) => s.filter((_, j) => j !== i));
+                      }}
+                      className="hover:text-red-600 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       {/* Summary */}
@@ -554,6 +662,7 @@ export function HpTubingForm() {
 
       {/* "Footer" */}
       <section className="space-y-4">
+        {guard.fields}
         <ConsentNote />
         <button
           type="submit"

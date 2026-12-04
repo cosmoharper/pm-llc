@@ -15,6 +15,8 @@ import {
   SubmitStatus,
   inputClass,
 } from "./form-controls";
+import { FileUploadField } from "./file-upload-field";
+import { useBotGuard } from "@/components/bot-guard";
 
 export function SchemaForm({
   definition,
@@ -26,9 +28,11 @@ export function SchemaForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<Record<string, string>>(initialValues);
   const [files, setFiles] = useState<Record<string, File | null>>({});
+  const [resetCount, setResetCount] = useState(0); // remounts upload fields after a successful submit
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [error, setError] = useState<string>();
+  const guard = useBotGuard();
 
   const set = (name: string, value: string) =>
     setValues((v) => ({ ...v, [name]: value }));
@@ -45,7 +49,7 @@ export function SchemaForm({
     if (totalBytes > MAX_UPLOAD_BYTES) {
       setStatus("error");
       setError(
-        "Attachments must total 4 MB or less — email larger drawings to your sales rep.",
+        "Attachments must total 4 MB or less — clear one of the files below, or email larger drawings to your sales rep.",
       );
       return;
     }
@@ -57,12 +61,16 @@ export function SchemaForm({
       if (file) body.append(name, file);
 
     setIsSubmitting(true);
+    let ok = false;
     try {
+      body.append("bot", JSON.stringify(await guard.getProof()));
       const res = await fetch("/api/quote-form", { method: "POST", body });
       if (res.ok) {
+        ok = true;
         setStatus("success");
         setValues(initialValues);
         setFiles({});
+        setResetCount((n) => n + 1);
         formRef.current?.reset();
         formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
@@ -74,6 +82,7 @@ export function SchemaForm({
       setStatus("error");
     } finally {
       setIsSubmitting(false);
+      guard.reset(ok);
     }
   };
 
@@ -162,20 +171,20 @@ export function SchemaForm({
         );
       case "file":
         control = (
-          <input
-            {...common}
-            type="file"
+          <FileUploadField
+            key={resetCount}
+            id={id}
+            name={field.name}
+            required={field.required}
+            disabled={isSubmitting}
             accept={
               field.accept ??
-              ".pdf,.png,.jpg,.jpeg,.dwg,.dxf,.step,.stp,.doc,.docx,.xls,.xlsx"
+              "image/*,.heic,.heif,.pdf,.dwg,.dxf,.step,.stp,.doc,.docx,.xls,.xlsx"
             }
-            onChange={(e) =>
-              setFiles((f) => ({
-                ...f,
-                [field.name]: e.target.files?.[0] ?? null,
-              }))
+            file={files[field.name] ?? null}
+            onChange={(file) =>
+              setFiles((f) => ({ ...f, [field.name]: file }))
             }
-            className="border border-gray-300 p-1 cursor-pointer block w-full text-sm text-[#1a1a1a] file:mr-3 file:py-2 file:px-4 file:border-0 file:bg-[#F9D85C] file:font-semibold hover:file:bg-[#E5C654] hover:bg-gray-100"
           />
         );
         break;
@@ -255,6 +264,7 @@ export function SchemaForm({
         </section>
       ))}
 
+      {guard.fields}
       <ConsentNote />
       <button
         type="submit"

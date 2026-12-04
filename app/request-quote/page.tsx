@@ -4,6 +4,8 @@ import React from "react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useState } from "react"
+import { US_STATES } from "@/lib/us-states"
+import { useBotGuard } from "@/components/bot-guard"
 
 export default function RequestQuotePage() {
   const [formData, setFormData] = useState({
@@ -11,17 +13,23 @@ export default function RequestQuotePage() {
     email: "",
     phone: "",
     company: "",
+    state: "",
     message: ""
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [errorText, setErrorText] = useState<string>()
+  const guard = useBotGuard()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setSubmitStatus('idle')
+    setErrorText(undefined)
+    let ok = false
 
     try {
+      const bot = await guard.getProof()
       const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: {
@@ -29,20 +37,25 @@ export default function RequestQuotePage() {
         },
         body: JSON.stringify({
           type: 'quote',
-          ...formData
+          ...formData,
+          bot,
         }),
       })
 
       if (response.ok) {
+        ok = true
         setSubmitStatus('success')
         setFormData({
           name: "",
           email: "",
           phone: "",
           company: "",
+          state: "",
           message: ""
         })
       } else {
+        const data = await response.json().catch(() => ({}))
+        setErrorText(data.error)
         setSubmitStatus('error')
       }
     } catch (error) {
@@ -50,6 +63,7 @@ export default function RequestQuotePage() {
       setSubmitStatus('error')
     } finally {
       setIsSubmitting(false)
+      guard.reset(ok)
     }
   }
 
@@ -72,7 +86,7 @@ export default function RequestQuotePage() {
 
         {submitStatus === 'error' && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 mb-6">
-            There was an error submitting your request. Please try again or call us at (615) 771-0014.
+            {errorText ? `${errorText} ` : ''}{!errorText && 'There was an error submitting your request. '}Please try again or call us at (615) 771-0014.
           </div>
         )}
 
@@ -136,6 +150,26 @@ export default function RequestQuotePage() {
           </div>
 
           <div>
+            <label htmlFor="state" className="block text-[#1a1a1a] font-medium mb-2">
+              State <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="state"
+              value={formData.state}
+              onChange={(e) => setFormData({...formData, state: e.target.value})}
+              className="w-full px-4 py-3 border border-gray-300 bg-white focus:outline-none focus:border-[#F9D85C]"
+              required
+              disabled={isSubmitting}
+            >
+              <option value="">Select a state…</option>
+              {US_STATES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-600 mt-1">Used to route your request to your regional sales rep.</p>
+          </div>
+
+          <div>
             <label htmlFor="message" className="block text-[#1a1a1a] font-medium mb-2">
               Message <span className="text-red-500">*</span>
             </label>
@@ -153,6 +187,8 @@ export default function RequestQuotePage() {
           <p className="text-sm text-gray-600">
             By submitting this form, you consent to be contacted by Plastics Machinery, LLC regarding your inquiry. Your information will not be shared with third parties.
           </p>
+
+          {guard.fields}
 
           <button
             type="submit"

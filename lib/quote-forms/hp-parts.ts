@@ -9,9 +9,7 @@ export type HpSize = "2.0" | "2.5" | "3.0" | "4.0"
 
 export type HpCategoryId =
   | "tube"
-  | "tubingBend"
-  | "materialElbow"
-  | "vacuumElbow"
+  | "bendElbow"
   | "lateral"
   | "coupling"
   | "vacuumPlug"
@@ -27,6 +25,8 @@ export type HpPart = {
   part: string
   description: string
   category: HpCategoryId
+  /** Option group within a category's dropdown (e.g. Material vs. Vacuum elbows) */
+  subgroup?: string
   /** Undefined = applies to either material */
   material?: HpMaterial
 }
@@ -34,9 +34,7 @@ export type HpPart = {
 export type HpCategory = { id: HpCategoryId; label: string; group: "Tubing & Bends" | "Methods of Joining" | "Auxiliary Pieces" }
 
 export const HP_CATEGORIES: HpCategory[] = [
-  { id: "tubingBend", label: "Tubing Bends", group: "Tubing & Bends" },
-  { id: "materialElbow", label: "Material Elbows", group: "Tubing & Bends" },
-  { id: "vacuumElbow", label: "Vacuum Elbows", group: "Tubing & Bends" },
+  { id: "bendElbow", label: "Tubing Bends & Elbows", group: "Tubing & Bends" },
   { id: "lateral", label: "Laterals (45°) & Tees", group: "Tubing & Bends" },
   { id: "coupling", label: "Couplings", group: "Methods of Joining" },
   { id: "vacuumPlug", label: "Vacuum Plugs", group: "Methods of Joining" },
@@ -62,15 +60,15 @@ export const HP_PARTS: Record<HpSize, HpPart[]> = {
     { part: "16WT200S", description: 'Tube 2.0" OD x 16 ga Stainless Steel, 20 ft length', category: "tube", material: S },
     { part: "CP20062B-16Z", description: '2.0" Instalok coupling, 6" long, 16 ga', category: "coupling" },
     { part: "20003B11", description: '2.0" 3-bolt coupling with black gasket & protector', category: "coupling" },
-    { part: "16-200242-A", description: 'Elbow LR 90° 2.0" on 24" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-200242-S", description: 'Elbow LR 90° 2.0" on 24" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-200182-A", description: 'Elbow LR 90° 2.0" on 18" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-200182-S", description: 'Elbow LR 90° 2.0" on 18" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-200121-A", description: 'Elbow LR 45° 2.0" on 12" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-200121-S", description: 'Elbow LR 45° 2.0" on 12" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
+    { part: "16-200242-A", description: 'Elbow LR 90° 2.0" on 24" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-200242-S", description: 'Elbow LR 90° 2.0" on 24" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-200182-A", description: 'Elbow LR 90° 2.0" on 18" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-200182-S", description: 'Elbow LR 90° 2.0" on 18" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-200121-A", description: 'Elbow LR 45° 2.0" on 12" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-200121-S", description: 'Elbow LR 45° 2.0" on 12" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
     { part: "16TEE200A", description: 'Vacuum tee 2.0" x 2.0" straight, 16 ga Aluminum', category: "lateral", material: A },
-    { part: "16MIT200A", description: 'Vacuum elbow 90° 2.0" mitered, 16 ga Aluminum', category: "vacuumElbow", material: A },
-    { part: "16-200062-A", description: 'Elbow 90° 2.0" on 6" centerline radius, 16 ga Aluminum', category: "vacuumElbow", material: A },
+    { part: "16MIT200A", description: 'Vacuum elbow 90° 2.0" mitered, 16 ga Aluminum', category: "bendElbow", subgroup: "Vacuum Elbows", material: A },
+    { part: "16-200062-A", description: 'Elbow 90° 2.0" on 6" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Vacuum Elbows", material: A },
     { part: "16LAT2001A", description: 'Lateral 45° 2.0" x 2.0" straight, 16 ga Aluminum', category: "lateral", material: A },
     { part: "16LAT2501S", description: 'Lateral 45° 2.0" x 2.0", 16 ga Stainless', category: "lateral", material: S },
     { part: "DC-200-B", description: 'Instalok dust cap 2.0" black O-ring (end of vacuum line plug)', category: "vacuumPlug" },
@@ -89,19 +87,19 @@ export const HP_PARTS: Record<HpSize, HpPart[]> = {
     { part: "CP25062B-16Z", description: '2.5" Instalok coupling, 6" long, 16 ga', category: "coupling" },
     { part: "25003B11", description: '2.5" 3-bolt coupling with black gasket & protector', category: "coupling" },
     { part: "2302763B20250GL", description: 'Coupling for 2.5" glass elbow to 2.5" OD tubing', category: "coupling" },
-    { part: "16-250242-A", description: 'Elbow LR 90° 2-1/2" on 24" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-250242-S", description: 'Elbow LR 90° 2-1/2" on 24" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-250182-A", description: 'Elbow LR 90° 2-1/2" on 18" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-250182-S", description: 'Elbow LR 90° 2-1/2" on 18" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-250121-A", description: 'Elbow LR 45° 2-1/2" on 12" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-250121-S", description: 'Elbow LR 45° 2-1/2" on 12" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "GL2766418", description: '2.5" 90° 18" centerline radius glass elbow with copper strip', category: "materialElbow" },
-    { part: "GL2766218", description: '2.5" 45° 18" centerline radius glass elbow with copper strip', category: "materialElbow" },
-    { part: "RAS25090", description: '2.5" OD 16 ga Rabend, stainless steel', category: "tubingBend", material: S },
-    { part: "RAN25090", description: '2.5" OD 16 ga Rabend, stainless steel / Nitec (nitrided treatment)', category: "tubingBend", material: S },
+    { part: "16-250242-A", description: 'Elbow LR 90° 2-1/2" on 24" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-250242-S", description: 'Elbow LR 90° 2-1/2" on 24" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-250182-A", description: 'Elbow LR 90° 2-1/2" on 18" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-250182-S", description: 'Elbow LR 90° 2-1/2" on 18" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-250121-A", description: 'Elbow LR 45° 2-1/2" on 12" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-250121-S", description: 'Elbow LR 45° 2-1/2" on 12" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "GL2766418", description: '2.5" 90° 18" centerline radius glass elbow with copper strip', category: "bendElbow", subgroup: "Material Elbows" },
+    { part: "GL2766218", description: '2.5" 45° 18" centerline radius glass elbow with copper strip', category: "bendElbow", subgroup: "Material Elbows" },
+    { part: "RAS25090", description: '2.5" OD 16 ga Rabend, stainless steel', category: "bendElbow", subgroup: "Tubing Bends (Rabend)", material: S },
+    { part: "RAN25090", description: '2.5" OD 16 ga Rabend, stainless steel / Nitec (nitrided treatment)', category: "bendElbow", subgroup: "Tubing Bends (Rabend)", material: S },
     { part: "16TEE250A", description: 'Vacuum tee 2-1/2" x 2-1/2" straight, 16 ga Aluminum', category: "lateral", material: A },
-    { part: "16MIT250A", description: 'Vacuum elbow 90° 2-1/2" mitered, 16 ga Aluminum', category: "vacuumElbow", material: A },
-    { part: "16-250062-A", description: 'Elbow 90° 2-1/2" on 6" centerline radius, 16 ga Aluminum', category: "vacuumElbow", material: A },
+    { part: "16MIT250A", description: 'Vacuum elbow 90° 2-1/2" mitered, 16 ga Aluminum', category: "bendElbow", subgroup: "Vacuum Elbows", material: A },
+    { part: "16-250062-A", description: 'Elbow 90° 2-1/2" on 6" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Vacuum Elbows", material: A },
     { part: "16LAT2501A", description: 'Lateral 45° 2-1/2" x 2-1/2" straight, 16 ga Aluminum', category: "lateral", material: A },
     { part: "16LAT2501S", description: 'Lateral 45° 2-1/2" x 2-1/2", 16 ga Stainless', category: "lateral", material: S },
     { part: "DC-250-B", description: 'Instalok dust cap 2.5" black O-ring (end of vacuum line plug)', category: "vacuumPlug" },
@@ -120,21 +118,21 @@ export const HP_PARTS: Record<HpSize, HpPart[]> = {
     { part: "CP30062B-16Z", description: '3.0" Instalok coupling, 6" long, 16 ga', category: "coupling" },
     { part: "30003B11", description: '3.0" 3-bolt coupling with black gasket & protector', category: "coupling" },
     { part: "2303263B20300GL", description: 'Coupling for 3.0" glass elbow to 3.0" OD tubing', category: "coupling" },
-    { part: "16-300362-A", description: 'Elbow LR 90° 3.0" on 36" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-300362-S", description: 'Elbow LR 90° 3.0" on 36" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-300242-A", description: 'Elbow LR 90° 3.0" on 24" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-3000242-S", description: 'Elbow LR 90° 3.0" on 24" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-300181-A", description: 'Elbow LR 45° 3.0" on 18" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-300181-S", description: 'Elbow LR 45° 3.0" on 18" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-300121-A", description: 'Elbow LR 45° 3.0" on 12" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-300121-S", description: 'Elbow LR 45° 3.0" on 12" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "GL3266418", description: '3.0" 90° 18" centerline radius glass elbow with copper strip', category: "materialElbow" },
-    { part: "GL3266218", description: '3.0" 45° 18" centerline radius glass elbow with copper strip', category: "materialElbow" },
-    { part: "RAS30090", description: '3.0" OD 16 ga Rabend, stainless steel', category: "tubingBend", material: S },
-    { part: "RAN30090", description: '3.0" OD 16 ga Rabend, stainless steel / Nitec (nitrided treatment)', category: "tubingBend", material: S },
+    { part: "16-300362-A", description: 'Elbow LR 90° 3.0" on 36" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-300362-S", description: 'Elbow LR 90° 3.0" on 36" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-300242-A", description: 'Elbow LR 90° 3.0" on 24" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-3000242-S", description: 'Elbow LR 90° 3.0" on 24" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-300181-A", description: 'Elbow LR 45° 3.0" on 18" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-300181-S", description: 'Elbow LR 45° 3.0" on 18" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-300121-A", description: 'Elbow LR 45° 3.0" on 12" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-300121-S", description: 'Elbow LR 45° 3.0" on 12" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "GL3266418", description: '3.0" 90° 18" centerline radius glass elbow with copper strip', category: "bendElbow", subgroup: "Material Elbows" },
+    { part: "GL3266218", description: '3.0" 45° 18" centerline radius glass elbow with copper strip', category: "bendElbow", subgroup: "Material Elbows" },
+    { part: "RAS30090", description: '3.0" OD 16 ga Rabend, stainless steel', category: "bendElbow", subgroup: "Tubing Bends (Rabend)", material: S },
+    { part: "RAN30090", description: '3.0" OD 16 ga Rabend, stainless steel / Nitec (nitrided treatment)', category: "bendElbow", subgroup: "Tubing Bends (Rabend)", material: S },
     { part: "16TEE300A", description: 'Vacuum tee 3.0" x 3.0" straight, 16 ga Aluminum', category: "lateral", material: A },
-    { part: "16MIT300A", description: 'Vacuum elbow 90° 3.0" mitered, 16 ga Aluminum', category: "vacuumElbow", material: A },
-    { part: "16-300092-A", description: 'Elbow LR 90° 3.0" on 9" centerline radius, 16 ga Aluminum', category: "vacuumElbow", material: A },
+    { part: "16MIT300A", description: 'Vacuum elbow 90° 3.0" mitered, 16 ga Aluminum', category: "bendElbow", subgroup: "Vacuum Elbows", material: A },
+    { part: "16-300092-A", description: 'Elbow LR 90° 3.0" on 9" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Vacuum Elbows", material: A },
     { part: "16LAT3001A", description: 'Lateral 45° 3.0" x 3.0" straight, 16 ga Aluminum', category: "lateral", material: A },
     { part: "16LAT3001S", description: 'Lateral 45° 3.0" x 3.0", 16 ga Stainless', category: "lateral", material: S },
     { part: "DC-300-B", description: 'Instalok dust cap 3.0" black O-ring (end of vacuum line plug)', category: "vacuumPlug" },
@@ -151,14 +149,14 @@ export const HP_PARTS: Record<HpSize, HpPart[]> = {
     { part: "16ST400A", description: 'Tube 4.0" OD x 16 ga Aluminum, 20 ft length', category: "tube", material: A },
     { part: "16WT400S", description: 'Tube 4.0" OD x 16 ga Stainless Steel, 20 ft length', category: "tube", material: S },
     { part: "40004B11", description: '4.0" 4-bolt coupling with black gasket & protector', category: "coupling" },
-    { part: "16-400362-A", description: 'Elbow LR 90° 4.0" on 36" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-400362-S", description: 'Elbow LR 90° 4.0" on 36" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "16-400242-A", description: 'Elbow LR 90° 4.0" on 24" centerline radius, 16 ga Aluminum', category: "materialElbow", material: A },
-    { part: "16-4000242-S", description: 'Elbow LR 90° 4.0" on 24" centerline radius, 16 ga Stainless', category: "materialElbow", material: S },
-    { part: "RAS40090", description: '4.0" OD 16 ga Rabend, stainless steel', category: "tubingBend", material: S },
-    { part: "RAN40090", description: '4.0" OD 16 ga Rabend, stainless steel / Nitec (nitrided treatment)', category: "tubingBend", material: S },
+    { part: "16-400362-A", description: 'Elbow LR 90° 4.0" on 36" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-400362-S", description: 'Elbow LR 90° 4.0" on 36" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "16-400242-A", description: 'Elbow LR 90° 4.0" on 24" centerline radius, 16 ga Aluminum', category: "bendElbow", subgroup: "Material Elbows", material: A },
+    { part: "16-4000242-S", description: 'Elbow LR 90° 4.0" on 24" centerline radius, 16 ga Stainless', category: "bendElbow", subgroup: "Material Elbows", material: S },
+    { part: "RAS40090", description: '4.0" OD 16 ga Rabend, stainless steel', category: "bendElbow", subgroup: "Tubing Bends (Rabend)", material: S },
+    { part: "RAN40090", description: '4.0" OD 16 ga Rabend, stainless steel / Nitec (nitrided treatment)', category: "bendElbow", subgroup: "Tubing Bends (Rabend)", material: S },
     { part: "16TEE400A", description: 'Vacuum tee 4.0" x 4.0" straight, 16 ga Aluminum', category: "lateral", material: A },
-    { part: "16MIT400A", description: 'Vacuum elbow 90° 4.0" mitered, 16 ga Aluminum', category: "vacuumElbow", material: A },
+    { part: "16MIT400A", description: 'Vacuum elbow 90° 4.0" mitered, 16 ga Aluminum', category: "bendElbow", subgroup: "Vacuum Elbows", material: A },
     { part: "DC-400-B", description: 'Instalok dust cap 4.0" black O-ring (end of vacuum line plug)', category: "vacuumPlug" },
     { part: "AWS400AL-16A", description: 'Male quick-change adaptor with stub 4.0", 16 ga Aluminum', category: "maleCamLock", material: A },
     { part: "V400FAL", description: 'Dust cap 4.0" (female) Aluminum, for male adaptor', category: "dustCap" },
@@ -172,10 +170,12 @@ export const HP_PARTS: Record<HpSize, HpPart[]> = {
 }
 
 /** Parts offered for a category at a size, narrowed to the chosen tubing material (untagged parts always show). */
+const SUBGROUP_ORDER = ["Material Elbows", "Tubing Bends (Rabend)", "Vacuum Elbows"]
+
 export function partsFor(size: HpSize, category: HpCategoryId, material?: HpMaterial): HpPart[] {
-  return HP_PARTS[size].filter(
-    (p) => p.category === category && (!material || !p.material || p.material === material),
-  )
+  return HP_PARTS[size]
+    .filter((p) => p.category === category && (!material || !p.material || p.material === material))
+    .sort((a, b) => SUBGROUP_ORDER.indexOf(a.subgroup ?? "") - SUBGROUP_ORDER.indexOf(b.subgroup ?? ""))
 }
 
 export function findPart(size: HpSize, part: string): HpPart | undefined {
