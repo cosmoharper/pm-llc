@@ -553,7 +553,7 @@ export function HpTubingForm() {
       )}
 
       {/* "Footer" */}
-      <section className="flex flex-col items-center gap-4 justify-between">
+      <section className="space-y-4">
         <ConsentNote />
         <button
           type="submit"
