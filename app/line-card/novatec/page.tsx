@@ -98,7 +98,7 @@ export default function NovatecPage() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <QuoteModal title="Quote / Site Visit Request" vendor="Novatec" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors">
+              <QuoteModal title="Quote / Site Visit Request" vendor="Novatec" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors cursor-pointer">
                 <SchemaForm definition={novatecQuote} />
               </QuoteModal>
               <Link 

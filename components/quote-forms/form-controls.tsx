@@ -120,8 +120,9 @@ export function ConsentNote() {
   return (
     <p className="text-xs text-gray-600">
       By submitting this form, you consent to be contacted by Plastics
-      Machinery, LLC regarding your inquiry. Your information will not be shared
-      with third parties.
+      Machinery, LLC regarding your inquiry.
+      <br />
+      Your information will not be shared with third parties.
     </p>
   );
 }

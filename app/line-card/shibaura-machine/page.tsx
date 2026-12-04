@@ -63,7 +63,7 @@ export default function ShibauraMachinePage() {
             </ul>
 
             <div className="flex flex-wrap gap-4">
-              <QuoteModal title="Machine Sizing" vendor="Shibaura Machine" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors">
+              <QuoteModal title="Machine Sizing" vendor="Shibaura Machine" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors cursor-pointer">
                 <SchemaForm definition={shibauraMachineSizing} />
               </QuoteModal>
               <Link 

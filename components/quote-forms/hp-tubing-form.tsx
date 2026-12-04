@@ -553,12 +553,12 @@ export function HpTubingForm() {
       )}
 
       {/* "Footer" */}
-      <section className="flex flex-col md:flex-row items-center gap-4 justify-between">
+      <section className="flex flex-col items-center gap-4 justify-between">
         <ConsentNote />
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full md:w-fit bg-black hover:bg-black/80 whitespace-nowrap text-white px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full bg-black hover:bg-black/80 text-white px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSubmitting ? "Submitting…" : "Submit Quote Request"}
         </button>

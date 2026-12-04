@@ -59,7 +59,7 @@ export default function XaloyPage() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <QuoteModal title="Request a Quote" vendor="Xaloy" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors">
+              <QuoteModal title="Request a Quote" vendor="Xaloy" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white px-6 py-3 transition-colors cursor-pointer">
                 <XaloyQuote />
               </QuoteModal>
               <Link 
