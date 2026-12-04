@@ -62,6 +62,7 @@ export type HpSubmission = {
   contact: Record<string, string>
   blocks: HpSystemBlock[]
   specialRequirements?: string
+  attachmentNames?: string[]
 }
 
 export type HpResolvedLine = { part: string; description: string; qty: number }
@@ -138,11 +139,15 @@ ${b.lengthNote ? `<p style="margin:4px 0 8px;">${escapeHtml(b.lengthNote)}</p>` 
     ? `<h3 ${h3}>Special Requirements</h3><p>${escapeHtml(sub.specialRequirements).replace(/\n/g, "<br>")}</p>`
     : ""
 
+  const sketches = sub.attachmentNames?.length
+    ? `<h3 ${h3}>Sketches / Layout Files</h3><p>${sub.attachmentNames.map((n) => `${escapeHtml(n)} (attached)`).join("<br>")}</p>`
+    : ""
+
   const routing = repNames.length ? `<p><strong>Routed to:</strong> ${escapeHtml(repNames.join(", "))}</p>` : ""
 
   return wrap(
     "H-P Products — Vacuum Conveying Tubing Quote Request",
-    `${routing}<h3 ${h3}>Customer Contact Information</h3><table style="border-collapse:collapse;width:100%;">${contactRows}</table>${blocks}${special}`,
+    `${routing}<h3 ${h3}>Customer Contact Information</h3><table style="border-collapse:collapse;width:100%;">${contactRows}</table>${blocks}${special}${sketches}`,
     "Submitted from the H-P Products page on the PM-LLC website.",
   )
 }

@@ -102,7 +102,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (formId === "hp-tubing") return await handleHp(payload)
+    if (formId === "hp-tubing") return await handleHp(payload, form)
     return await handleSchemaForm(formId, payload, form)
   } catch (err) {
     console.error("Quote form error:", err)
@@ -159,7 +159,9 @@ async function handleSchemaForm(formId: string, payload: Record<string, unknown>
   return ok ? NextResponse.json({ success: true }) : bad("Failed to send email", 500)
 }
 
-async function handleHp(payload: Record<string, unknown>) {
+const MAX_SKETCHES = 3
+
+async function handleHp(payload: Record<string, unknown>, form: FormData) {
   const rawContact = (payload.contact ?? {}) as Record<string, unknown>
   const contact: Record<string, string> = {}
   for (const k of [...CONTACT_REQUIRED, "streetAddress"]) {
@@ -185,11 +187,25 @@ async function handleHp(payload: Record<string, unknown>) {
 
   const resolved = resolveHpBlocks(blocks)
   const special = typeof payload.specialRequirements === "string" ? payload.specialRequirements.slice(0, 5000) : ""
-  if (!resolved.some((b) => b.lines.length) && !special.trim()) {
+  if (!resolved.some((b) => b.lines.length) && !special.trim() && !form.getAll("sketch").some((f) => typeof f !== "string" && f.size > 0)) {
     return bad("Please enter a tubing length or at least one item quantity.")
   }
 
-  const sub: HpSubmission = { contact, blocks, specialRequirements: special }
+  // Optional hand sketches / layout photos (field "sketch", up to 3, 4 MB total)
+  const sketches = form.getAll("sketch").filter((f): f is File => typeof f !== "string" && f.size > 0)
+  if (sketches.length > MAX_SKETCHES) return bad(`Please attach no more than ${MAX_SKETCHES} files.`)
+  const totalBytes = sketches.reduce((n, f) => n + f.size, 0)
+  if (totalBytes > MAX_UPLOAD_BYTES) return bad("Attachments are too large (4 MB total maximum).")
+  const attachments = await Promise.all(
+    sketches.map(async (f) => ({ filename: f.name, content: Buffer.from(await f.arrayBuffer()) })),
+  )
+
+  const sub: HpSubmission = {
+    contact,
+    blocks,
+    specialRequirements: special,
+    attachmentNames: attachments.map((a) => a.filename),
+  }
   const { to, repNames } = recipientsFor(contact.state)
   const ok = await send({
     to,
@@ -199,6 +215,7 @@ async function handleHp(payload: Record<string, unknown>) {
     customerEmail: contact.email,
     customerName: contact.name,
     what: "H-P Products vacuum conveying quote request",
+    attachments: attachments.length ? attachments : undefined,
   })
   return ok ? NextResponse.json({ success: true }) : bad("Failed to send email", 500)
 }

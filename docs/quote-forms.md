@@ -32,6 +32,7 @@ These are the requirements that aren't obvious from the code alone:
   - Tubing is ordered as a total length, sold in 20 ft lengths. Input rounds up (150 → 160 ft = 8 lengths) so nobody is surprised.
   - "Add Additional Size or Material" adds another empty block below. There's one submit button for the whole order, so the customer reviews everything before sending.
   - Fittings are not filtered by tubing material: aluminum material lines commonly use stainless elbows.
+  - Step 3 accepts up to 3 hand sketches / layout photos or PDFs (field `sketch`), attached to the office email. Photos are resized in the browser (`components/quote-forms/compress-image.ts`, max 2000 px JPEG) so phone pictures fit the 4 MB limit.
 - **Routing:** every submission goes to the office inbox plus all reps covering the customer's state (Georgia → three reps, North Carolina → two). States with no rep go to the office only.
 - **Novatec** has no sizing form: the product line is too broad for one form to be useful.
 - "Downstream extrusion products" was removed from the Novatec page; Novatec no longer sells them.
@@ -91,7 +92,7 @@ The server re-resolves every part number against this catalog, so unknown parts 
 | `QUOTE_FORM_EMAIL` | Office inbox, defaults to `office@pm-llc.net` |
 | `QUOTE_FORM_DRY_RUN` | `1` = log emails to the server console instead of sending. **Local only — never set in Vercel.** |
 
-Each submission sends one notification to the office plus the matched reps (reply-to = customer) and a best-effort confirmation to the customer. File uploads, used by Sepro and Xaloy, are capped at 4 MB total because Vercel serverless request bodies max out around 4.5 MB.
+Each submission sends one notification to the office plus the matched reps (reply-to = customer) and a best-effort confirmation to the customer. File uploads, used by Sepro, Xaloy and the H-P sketch upload, are capped at 4 MB total because Vercel serverless request bodies max out around 4.5 MB.
 
 ## Running locally
 
