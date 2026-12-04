@@ -55,9 +55,9 @@ export default function GrahamEngineeringPage() {
             </ul>
 
             <div className="flex flex-wrap gap-4">
-              <Link 
-                href="/request-quote" 
-                className="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors"
+              <Link
+                href="/request-quote"
+                className="inline-block bg-black hover:bg-black/80 text-white px-6 py-3 transition-colors"
               >
                 Request a Quote
               </Link>

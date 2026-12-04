@@ -57,7 +57,7 @@ export default function AdvantageEngineeringPage() {
             </ul>
 
             <div className="flex flex-wrap gap-4">
-              <QuoteModal title="Request a Quote" vendor="Advantage Engineering" buttonClassName="inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors">
+              <QuoteModal title="Request a Quote" vendor="Advantage Engineering">
                 <AdvantageQuote />
               </QuoteModal>
               <Link 

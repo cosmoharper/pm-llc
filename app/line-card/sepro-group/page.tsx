@@ -60,7 +60,7 @@ export default function SeproGroupPage() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <QuoteModal title="Robot Sizing" vendor="Sepro Group" buttonClassName="inline-block bg-[#F9D85C] hover:bg-[#E5C654] text-[#1a1a1a] font-bold px-6 py-3 transition-colors">
+              <QuoteModal title="Robot Sizing" vendor="Sepro Group">
                 <SchemaForm definition={seproRobotSizing} />
               </QuoteModal>
               <Link 

@@ -15,7 +15,7 @@ export function QuoteModal({
   title,
   vendor,
   buttonLabel = "Request a Quote",
-  buttonClassName = "inline-block bg-[#367CA4] hover:bg-[#2d6a8f] text-white font-bold px-6 py-3 transition-colors",
+  buttonClassName = "inline-block bg-black hover:bg-black/80 text-white px-6 py-3 transition-colors cursor-pointer",
   children,
 }: {
   title: string;

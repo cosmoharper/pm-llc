@@ -55,7 +55,7 @@ export default function NordsonPage() {
             <div className="flex flex-wrap gap-4">
               <Link 
                 href="/request-quote" 
-                className="inline-block bg-[#F9D85C] hover:bg-[#E5C654] text-[#1a1a1a] font-bold px-6 py-3 transition-colors"
+                className="inline-block bg-black hover:bg-black/80 text-white px-6 py-3 transition-colors"
               >
                 Request a Quote
               </Link>
