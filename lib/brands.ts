@@ -8,8 +8,9 @@ export type Brand = {
   /**
    * Official logo artwork for the homepage logo bar (dark/colored on a light background).
    * Leave unset until we have the real file: the bar then shows the brand name as a text wordmark.
-   * Official artwork lives in /images/brands/logos/official (from each vendor's website; white knockout versions
-   * recolored to one-color dark for the light bar). The *.svg and 1024px *.jpg files directly in /images/brands/logos
+   * Official artwork lives in /images/brands/logos/official: Shibaura, Graham and Xaloy SVGs from the vendors'
+   * websites; Novatec, Rapid and DynaCon cut from PM's own line card PDF; Sepro from the client's vendor-logos folder.
+   * The *.svg and 1024px *.jpg files directly in /images/brands/logos
    * are placeholders/look-alikes, not official logos.
    */
   barLogo?: string
@@ -57,7 +58,7 @@ export const brands: Brand[] = [
   {
     name: "Rapid Granulator",
     slug: "rapid-granulator",
-    barLogo: "/images/brands/logos/official/rapid.svg",
+    barLogo: "/images/brands/logos/official/rapid.png",
     image: "/images/brands/rapid.jpg",
     logo: "/images/brands/logos/rapid-logo.svg",
     shortDescription: "High-quality granulators for plastic recycling and size reduction",
@@ -84,6 +85,7 @@ export const brands: Brand[] = [
   {
     name: "Sepro Group",
     slug: "sepro-group",
+    barLogo: "/images/brands/logos/official/sepro.png",
     image: "/images/brands/sepro.jpg",
     logo: "/images/brands/logos/sepro-logo.svg",
     shortDescription: "3-axis, 5-axis and 6-axis robots for injection molding",
